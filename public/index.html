@@ -29,7 +29,7 @@
     <label for="validade">Validade / retirar até</label>
     <input id="validade" type="date">
     <button id="publicar">Publicar</button>
-    <p id="erro-publicar" class="erro" role="alert"></p>
+    <p id="erro-publicar" class="erro" role="alert" data-testid="erro-publicar"></p>
   </fieldset>
 
   <fieldset>
@@ -42,8 +42,8 @@
   <label for="filtro-tipo">Filtrar por tipo de alimento</label>
   <input id="filtro-tipo" type="search" placeholder="Ex.: arroz, pão, frutas">
   <p>Doações vencidas não aparecem aqui.</p>
-  <p id="erro-aceitar" class="erro" role="alert"></p>
-  <ul id="lista"></ul>
+  <p id="erro-aceitar" class="erro" role="alert" data-testid="erro-aceitar"></p>
+  <ul id="lista" data-testid="lista-doacoes"></ul>
 
   <fieldset>
     <legend>Confirmar retirada da doação</legend>
@@ -52,8 +52,8 @@
     <label for="motorista">Nome do motorista voluntário</label>
     <input id="motorista" placeholder="Ex.: João Silva">
     <button id="confirmar-retirada">Confirmar retirada</button>
-    <p id="erro-retirada" class="erro" role="alert"></p>
-    <output id="sucesso-retirada"></output>
+    <p id="erro-retirada" class="erro" role="alert" data-testid="erro-retirada"></p>
+    <output id="sucesso-retirada" data-testid="sucesso-retirada"></output>
   </fieldset>
 
   <fieldset>
@@ -61,11 +61,13 @@
     <label for="id-rastreio">Número da doação</label>
     <input id="id-rastreio" type="number" min="1" placeholder="Ex.: 12">
     <button id="consultar">Consultar</button>
-    <p id="erro-rastreio" class="erro" role="alert"></p>
-    <dl id="rastreio"></dl>
+    <p id="erro-rastreio" class="erro" role="alert" data-testid="erro-rastreio"></p>
+    <dl id="rastreio" data-testid="rastreio"></dl>
   </fieldset>
 
   <script type="module">
+    import { filtrarPorTipo } from './filtro.js';
+
     // Envia a requisição e devolve { ok, corpo }, para a tela poder mostrar o erro da API.
     async function enviar(url, dados) {
       try {
@@ -91,25 +93,28 @@
       try {
         doacoes = await (await fetch('/api/doacoes')).json();
       } catch {
-        lista.innerHTML = '<li>Não foi possível carregar as doações.</li>';
+        lista.innerHTML = '<li data-testid="lista-erro">Não foi possível carregar as doações.</li>';
         return;
       }
 
-      const filtro = document.getElementById('filtro-tipo').value.trim().toLocaleLowerCase('pt-BR');
-
-      const doacoesFiltradas = doacoes.filter((d) =>
-        d.tipo.toLocaleLowerCase('pt-BR').includes(filtro)
+      // História 9: filtro por tipo de alimento (public/filtro.js).
+      const doacoesFiltradas = filtrarPorTipo(
+        doacoes,
+        document.getElementById('filtro-tipo').value
       );
 
       lista.innerHTML = doacoesFiltradas.length
         ? ''
-        : '<li>Nenhuma doação encontrada.</li>';
+        : '<li data-testid="lista-vazia">Nenhuma doação encontrada.</li>';
 
       for (const d of doacoesFiltradas) {
         const li = document.createElement('li');
+        li.dataset.testid = 'doacao';
+        li.dataset.id = d.id;
         li.textContent = `#${d.id} ${d.tipo} — ${d.quantidade} (até ${d.validade}) `;
         const botao = document.createElement('button');
         botao.textContent = 'Aceitar';
+        botao.dataset.testid = 'aceitar';
         botao.onclick = async () => {
           mostrarErro('erro-aceitar', '');
           const ong = document.getElementById('ong').value.trim();
@@ -198,19 +203,22 @@
         mostrarErro('erro-rastreio', corpo.erro ?? 'Não foi possível consultar.');
         return;
       }
+      // O terceiro item é o data-testid do valor (seletor estável para os testes e2e).
       const campos = [
-        ['Tipo', corpo.tipo], ['Quantidade', corpo.quantidade], ['Validade', corpo.validade],
-        ['Status', corpo.status], ['ONG', corpo.ong ?? '—'],
-        ['Publicada em', new Date(corpo.criada_em).toLocaleString('pt-BR')],
-        ['Aceita em', corpo.aceita_em ? new Date(corpo.aceita_em).toLocaleString('pt-BR') : '—'],
-        ['Motorista', corpo.motorista ?? '—'],
-        ['Retirada em', corpo.retirada_em ? new Date(corpo.retirada_em).toLocaleString('pt-BR') : '—']
+        ['Tipo', corpo.tipo, 'tipo'], ['Quantidade', corpo.quantidade, 'quantidade'],
+        ['Validade', corpo.validade, 'validade'],
+        ['Status', corpo.status, 'status'], ['ONG', corpo.ong ?? '—', 'ong'],
+        ['Publicada em', new Date(corpo.criada_em).toLocaleString('pt-BR'), 'criada-em'],
+        ['Aceita em', corpo.aceita_em ? new Date(corpo.aceita_em).toLocaleString('pt-BR') : '—', 'aceita-em'],
+        ['Motorista', corpo.motorista ?? '—', 'motorista'],
+        ['Retirada em', corpo.retirada_em ? new Date(corpo.retirada_em).toLocaleString('pt-BR') : '—', 'retirada-em']
       ];
-      for (const [rotulo, valor] of campos) {
+      for (const [rotulo, valor, chave] of campos) {
         const dt = document.createElement('dt');
         const dd = document.createElement('dd');
         dt.textContent = rotulo;
         dd.textContent = valor; // textContent: nada vindo da API vira HTML
+        dd.dataset.testid = `rastreio-${chave}`;
         saida.append(dt, dd);
       }
     };
