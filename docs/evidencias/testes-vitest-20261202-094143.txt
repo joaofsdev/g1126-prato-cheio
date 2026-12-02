@@ -1,0 +1,124 @@
+Evidência: npm test (Vitest) contra o PostgreSQL real (serviço db-teste)
+Gerado em 2026-12-02 09:41:43 -0300 a partir de e61260e + redesign (branch refactor/redesign-interface), Node v22.23.3
+Os 'Erro interno: ECONNREFUSED 127.0.0.1:1' abaixo são esperados: vêm dos testes de 'Falha de banco' (503).
+
+$ npx vitest run --reporter=verbose
+
+ RUN  v2.1.9 C:/Projetos/g1126-prato-cheio
+
+ ✓ tests/doacoes.test.js > a aplicação sobe > responde na verificação de saúde
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.1 — publicar doação > [0.1a] cria a doação com status disponivel e registra o instante da publicação
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.1 — publicar doação > [0.1b] recusa doação sem os campos obrigatórios
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.1 — publicar doação > [0.1b] recusa doação sem tipo
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.1 — publicar doação > [0.1b] recusa doação sem quantidade
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.1 — publicar doação > [0.1b] recusa doação sem validade
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.1 — publicar doação > [0.1b] recusa quantidade zero
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.1 — publicar doação > [0.1b] não grava nada quando a publicação é recusada
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.2 — listar disponíveis > [0.2a] mostra todas as doações publicadas quando nenhuma foi aceita
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.2 — listar disponíveis > [0.2b] a doação aceita sai da lista e as outras continuam
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.3 — aceitar doação > [0.3a] muda o status para aceita, registra a ONG e o instante do aceite
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.3 — aceitar doação > [0.3b] recusa aceitar uma doação que já foi aceita por outra ONG
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.3 — aceitar doação > [0.3b] mantém o primeiro aceite quando o segundo é recusado
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.3 — aceitar doação > [0.3b] quando duas ONGs tentam aceitar ao mesmo tempo, só uma consegue
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.3 — aceitar doação > [0.3a] recusa o aceite quando a ONG não é informada
+ ✓ tests/doacoes.test.js > walking skeleton > História 0.3 — aceitar doação > responde 404 para doação inexistente
+ ✓ tests/rnf.test.js > [RNF3] Segurança > [RNF3] SQL malicioso no campo é gravado como texto comum (consulta parametrizada)
+ ✓ tests/rnf.test.js > [RNF3] Segurança > [RNF3] erro inesperado responde 500 sem expor detalhes internos
+ ✓ tests/rnf.test.js > [RNF3] Segurança > [RNF3] recusa corpo acima de 100 kb com 413
+ ✓ tests/rnf.test.js > [RNF3] Segurança > [RNF3] recusa tipo acima do tamanho máximo com 400
+ ✓ tests/rnf.test.js > [RNF3] Segurança > [RNF3] recusa quantidade acima do tamanho máximo com 400
+ ✓ tests/rnf.test.js > [RNF3] Segurança > [RNF3] recusa nome de ONG acima do tamanho máximo com 400
+ ✓ tests/rnf.test.js > [RNF3] Segurança > [RNF3] não anuncia o servidor e envia X-Content-Type-Options
+ ✓ tests/rnf.test.js > [RNF1] Confiabilidade — erros padronizados > [RNF1] JSON malformado responde 400 no formato { erro }
+ ✓ tests/rnf.test.js > [RNF1] Confiabilidade — erros padronizados > [RNF1] rota de API inexistente responde 404 no formato { erro }
+ ✓ tests/rnf.test.js > [RNF2] Testabilidade — regras testadas sem banco (repositório falso injetado) > [RNF2] publicar limpa os espaços antes de gravar
+ ✓ tests/rnf.test.js > [RNF2] Testabilidade — regras testadas sem banco (repositório falso injetado) > [RNF2] dados inválidos não chegam ao repositório
+ ✓ tests/rnf.test.js > [RNF2] Testabilidade — regras testadas sem banco (repositório falso injetado) > [RNF2] aceitar doação inexistente lança ErroNaoEncontrado
+ ✓ tests/rnf.test.js > [RNF2] Testabilidade — regras testadas sem banco (repositório falso injetado) > [RNF2] aceite que não altera linha já aceita lança ErroConflito "já foi aceita"
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.1] confirma a retirada de uma doação aceita
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.2] preserva o histórico da doação após a retirada
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.3] recusa retirada sem identificação do motorista
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.4] recusa motorista com mais de 120 caracteres
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.5] recusa ID inválido: abc
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.5] recusa ID inválido: 0
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.5] recusa ID inválido: -1
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.5] recusa ID inválido: 2147483648
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.6] retorna 404 para doação inexistente
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.7] impede retirada antes do aceite da ONG
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.8] impede confirmar duas vezes a mesma retirada
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.9] permite somente uma confirmação simultânea
+ ✓ tests/retirada.test.js > História 8 — confirmação de retirada da doação > [8.10] não exibe doações retiradas na lista de disponíveis
+ ✓ tests/integracao.test.js > Cenários de integração (PostgreSQL real) > [C1] publicar → listar → aceitar → sai da lista → rastreio mostra a ONG
+ ✓ tests/integracao.test.js > Cenários de integração (PostgreSQL real) > [C2] publicar → aceitar → confirmar retirada → rastreio mostra motorista e horário
+ ✓ tests/integracao.test.js > Cenários de integração (PostgreSQL real) > [ERRO-01] segunda ONG tenta aceitar a mesma doação → 409 e o primeiro aceite é mantido
+ ✓ tests/integracao.test.js > Cenários de integração (PostgreSQL real) > [ERRO-02] retirada de doação ainda não aceita → 409 e nada muda
+ ✓ tests/vencidas.test.js > História 6 — ONG vê só doações dentro da validade > [6a] mostra as doações que vencem hoje e as que vencem no futuro
+ ✓ tests/vencidas.test.js > História 6 — ONG vê só doações dentro da validade > [6b] não mostra a doação cuja validade já passou
+ ✓ tests/vencidas.test.js > História 6 — ONG vê só doações dentro da validade > [6c] recusa com 409 o aceite de uma doação vencida
+ ✓ tests/vencidas.test.js > História 6 — ONG vê só doações dentro da validade > [6c] a doação vencida continua sem ONG depois do aceite recusado
+ ✓ tests/vencidas.test.js > História 6 — ONG vê só doações dentro da validade > [6c] doação já aceita continua respondendo "já foi aceita", não "vencida"
+ ✓ tests/vencidas.test.js > História 6 — ONG vê só doações dentro da validade > [6d] recusa com 400 publicar uma doação com validade no passado
+ ✓ tests/vencidas.test.js > História 6 — ONG vê só doações dentro da validade > [6d] não grava nada quando a validade está no passado
+ ✓ tests/vencidas.test.js > História 6 — "hoje" no fuso da operação > às 23h de São Paulo ainda é o mesmo dia (em UTC já seria amanhã)
+ ✓ tests/vencidas.test.js > História 6 — "hoje" no fuso da operação > o CURRENT_DATE do PostgreSQL concorda com o "hoje" da aplicação
+ ✓ tests/postgresql.test.js > Migração para PostgreSQL — tipos e dialeto > devolve a validade (DATE) como AAAA-MM-DD, sem deslocamento de fuso
+ ✓ tests/postgresql.test.js > Migração para PostgreSQL — tipos e dialeto > devolve criada_em (TIMESTAMPTZ) como instante ISO 8601
+ ✓ tests/postgresql.test.js > Migração para PostgreSQL — tipos e dialeto > [0.1b] recusa validade em formato brasileiro com 400 (e não 500 do banco)
+ ✓ tests/postgresql.test.js > Migração para PostgreSQL — tipos e dialeto > [0.1b] recusa validade em texto livre com 400 (e não 500 do banco)
+ ✓ tests/postgresql.test.js > Migração para PostgreSQL — tipos e dialeto > [0.1b] recusa validade em data que não existe com 400 (e não 500 do banco)
+ ✓ tests/postgresql.test.js > Migração para PostgreSQL — tipos e dialeto > recusa id acima do limite do INTEGER do PostgreSQL com 400
+ ✓ tests/postgresql.test.js > Migração para PostgreSQL — tipos e dialeto > não reaplica migrations que já constam em schema_migrations
+stderr | tests/postgresql.test.js > Falha de banco > responde 503 ao listar quando o banco está fora do ar
+Erro interno: Error: connect ECONNREFUSED 127.0.0.1:1
+    at C:\Projetos\g1126-prato-cheio\node_modules\pg-pool\index.js:45:11
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.query (C:\Projetos\g1126-prato-cheio\src\db.js:67:27)
+    at Object.listarDisponiveis (C:\Projetos\g1126-prato-cheio\src\repositorio.js:16:24)
+    at C:\Projetos\g1126-prato-cheio\src\app.js:68:19 {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 1
+}
+
+stderr | tests/postgresql.test.js > Falha de banco > responde 503 ao publicar quando o banco está fora do ar
+Erro interno: Error: connect ECONNREFUSED 127.0.0.1:1
+    at C:\Projetos\g1126-prato-cheio\node_modules\pg-pool\index.js:45:11
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at Object.query (C:\Projetos\g1126-prato-cheio\src\db.js:67:27)
+    at Object.inserir (C:\Projetos\g1126-prato-cheio\src\repositorio.js:7:24)
+    at C:\Projetos\g1126-prato-cheio\src\app.js:75:24 {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 1
+}
+
+ ✓ tests/postgresql.test.js > Falha de banco > responde 503 ao listar quando o banco está fora do ar
+ ✓ tests/postgresql.test.js > Falha de banco > responde 503 ao publicar quando o banco está fora do ar
+ ✓ tests/postgresql.test.js > Falha de banco > a verificação de saúde continua respondendo sem banco
+ ✓ tests/postgresql.test.js > Falha de banco > exige DATABASE_URL para criar a conexão
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5a] devolve tipo, quantidade, validade, status e instante da publicação
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5b] uma doação aceita mostra a ONG e o instante do aceite
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5b] a doação aceita sai da lista, mas continua consultável pelo id
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5c] responde 404 para doação inexistente
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5d] responde 400 para id inválido "abc"
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5d] responde 400 para id inválido "0"
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5d] responde 400 para id inválido "-1"
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5d] responde 400 para id inválido "1.5"
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5d] responde 400 para id inválido "99999999999"
+ ✓ tests/rastreio.test.js > História 5 — consultar rastreio de uma doação > [5d] id inválido é recusado sem consultar o banco
+ ✓ tests/filtro-doacoes.test.js > História 9 - Filtrar doações por tipo de alimento > filtra as doações pelo tipo de alimento
+ ✓ tests/filtro-doacoes.test.js > História 9 - Filtrar doações por tipo de alimento > ignora diferenças entre letras maiúsculas e minúsculas
+ ✓ tests/filtro-doacoes.test.js > História 9 - Filtrar doações por tipo de alimento > retorna todas as doações quando o filtro está vazio
+ ✓ tests/filtro-doacoes.test.js > História 9 - Filtrar doações por tipo de alimento > retorna uma lista vazia quando não encontra alimentos
+ ✓ tests/filtro-doacoes.test.js > História 9 - Filtrar doações por tipo de alimento > ignora espaços antes e depois do termo pesquisado
+ ✓ tests/filtro-doacoes.test.js > História 9 - Filtrar doações por tipo de alimento > a página usa o mesmo módulo de filtro que estes testes
+
+ Test Files  8 passed (8)
+      Tests  82 passed (82)
+   Start at  09:41:46
+   Duration  7.86s (transform 113ms, setup 0ms, collect 2.09s, tests 1.95s, environment 2ms, prepare 937ms)
+
