@@ -1,0 +1,118 @@
+Evidência: cenários de integração executados com curl contra o sistema no ar
+Gerado por scripts/evidencias-api.sh em 2026-12-02 09:07:31 -0300
+BASE_URL=http://localhost:3000
+
+### Saúde da aplicação
+$ curl -X GET http://localhost:3000/api/saude
+HTTP 200
+{"ok":true}
+-> esperado 200: OK
+
+================ C1 — publicar → listar → aceitar → sai da lista → rastreio ================
+
+### C1.1 Doador publica (H1)
+$ curl -X POST http://localhost:3000/api/doacoes -d '{"tipo":"Pão francês C1-090731","quantidade":"30 unidades","validade":"2026-12-04"}'
+HTTP 201
+{"id":15,"tipo":"Pão francês C1-090731","quantidade":"30 unidades","validade":"2026-12-04","status":"disponivel","ong":null,"criada_em":"2026-12-02T12:07:32.306Z","aceita_em":null,"retirada_em":null,"motorista":null}
+-> esperado 201: OK
+
+### C1.2 ONG lista as disponíveis (H2) — a doação #15 aparece
+$ curl -X GET http://localhost:3000/api/doacoes
+HTTP 200
+[{"id":2,"tipo":"Sopa de legumes","quantidade":"15 porções","validade":"2026-12-02","status":"disponivel","ong":null,"criada_em":"2026-12-02T10:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":1,"tipo":"Pão francês","quantidade":"40 unidades","validade":"2026-12-03","status":"disponivel","ong":null,"criada_em":"2026-12-02T11:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":15,"tipo":"Pão francês C1-090731","quantidade":"30 unidades","validade":"2026-12-04","status":"disponivel","ong":null,"criada_em":"2026-12-02T12:07:32.306Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":3,"tipo":"Frutas da estação (banana e maçã)","quantidade":"12 kg","validade":"2026-12-05","status":"disponivel","ong":null,"criada_em":"2026-12-02T09:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":12,"tipo":"Leite (lote 46623)","quantidade":"15 litros","validade":"2026-12-06","status":"disponivel","ong":null,"criada_em":"2026-12-02T12:07:26.833Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":4,"tipo":"Arroz integral","quantidade":"25 kg","validade":"2026-12-22","status":"disponivel","ong":null,"criada_em":"2026-12-02T07:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":5,"tipo":"Feijão carioca","quantidade":"18 kg","validade":"2027-01-01","status":"disponivel","ong":null,"criada_em":"2026-12-02T06:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null}]
+-> esperado 200: OK
+-> #15 está na lista: OK
+
+### C1.3 ONG aceita (H0)
+$ curl -X POST http://localhost:3000/api/doacoes/15/aceitar -d '{"ong":"ONG Esperança"}'
+HTTP 200
+{"id":15,"tipo":"Pão francês C1-090731","quantidade":"30 unidades","validade":"2026-12-04","status":"aceita","ong":"ONG Esperança","criada_em":"2026-12-02T12:07:32.306Z","aceita_em":"2026-12-02T12:07:32.846Z","retirada_em":null,"motorista":null}
+-> esperado 200: OK
+
+### C1.4 Lista de novo — #15 não aparece mais (Regra 2)
+$ curl -X GET http://localhost:3000/api/doacoes
+HTTP 200
+[{"id":2,"tipo":"Sopa de legumes","quantidade":"15 porções","validade":"2026-12-02","status":"disponivel","ong":null,"criada_em":"2026-12-02T10:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":1,"tipo":"Pão francês","quantidade":"40 unidades","validade":"2026-12-03","status":"disponivel","ong":null,"criada_em":"2026-12-02T11:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":3,"tipo":"Frutas da estação (banana e maçã)","quantidade":"12 kg","validade":"2026-12-05","status":"disponivel","ong":null,"criada_em":"2026-12-02T09:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":12,"tipo":"Leite (lote 46623)","quantidade":"15 litros","validade":"2026-12-06","status":"disponivel","ong":null,"criada_em":"2026-12-02T12:07:26.833Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":4,"tipo":"Arroz integral","quantidade":"25 kg","validade":"2026-12-22","status":"disponivel","ong":null,"criada_em":"2026-12-02T07:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null},{"id":5,"tipo":"Feijão carioca","quantidade":"18 kg","validade":"2027-01-01","status":"disponivel","ong":null,"criada_em":"2026-12-02T06:07:02.821Z","aceita_em":null,"retirada_em":null,"motorista":null}]
+-> esperado 200: OK
+-> #15 saiu da lista: OK
+
+### C1.5 Vigilância consulta o rastreio (H5) — status aceita e ONG
+$ curl -X GET http://localhost:3000/api/doacoes/15
+HTTP 200
+{"id":15,"tipo":"Pão francês C1-090731","quantidade":"30 unidades","validade":"2026-12-04","status":"aceita","ong":"ONG Esperança","criada_em":"2026-12-02T12:07:32.306Z","aceita_em":"2026-12-02T12:07:32.846Z","retirada_em":null,"motorista":null}
+-> esperado 200: OK
+
+================ C2 — publicar → aceitar → confirmar retirada → rastreio ================
+
+### C2.1 Doador publica (H1)
+$ curl -X POST http://localhost:3000/api/doacoes -d '{"tipo":"Frutas C2-090731","quantidade":"8 kg","validade":"2026-12-05"}'
+HTTP 201
+{"id":16,"tipo":"Frutas C2-090731","quantidade":"8 kg","validade":"2026-12-05","status":"disponivel","ong":null,"criada_em":"2026-12-02T12:07:33.433Z","aceita_em":null,"retirada_em":null,"motorista":null}
+-> esperado 201: OK
+
+### C2.2 ONG aceita (H0)
+$ curl -X POST http://localhost:3000/api/doacoes/16/aceitar -d '{"ong":"Cozinha Comunitária Vila Nova"}'
+HTTP 200
+{"id":16,"tipo":"Frutas C2-090731","quantidade":"8 kg","validade":"2026-12-05","status":"aceita","ong":"Cozinha Comunitária Vila Nova","criada_em":"2026-12-02T12:07:33.433Z","aceita_em":"2026-12-02T12:07:33.795Z","retirada_em":null,"motorista":null}
+-> esperado 200: OK
+
+### C2.3 Motorista confirma a retirada (H8)
+$ curl -X POST http://localhost:3000/api/doacoes/16/retirar -d '{"motorista":"Maria Souza"}'
+HTTP 200
+{"id":16,"tipo":"Frutas C2-090731","quantidade":"8 kg","validade":"2026-12-05","status":"retirada","ong":"Cozinha Comunitária Vila Nova","criada_em":"2026-12-02T12:07:33.433Z","aceita_em":"2026-12-02T12:07:33.795Z","retirada_em":"2026-12-02T12:07:34.003Z","motorista":"Maria Souza"}
+-> esperado 200: OK
+
+### C2.4 Rastreio (H5) — status retirada, motorista e retirada_em
+$ curl -X GET http://localhost:3000/api/doacoes/16
+HTTP 200
+{"id":16,"tipo":"Frutas C2-090731","quantidade":"8 kg","validade":"2026-12-05","status":"retirada","ong":"Cozinha Comunitária Vila Nova","criada_em":"2026-12-02T12:07:33.433Z","aceita_em":"2026-12-02T12:07:33.795Z","retirada_em":"2026-12-02T12:07:34.003Z","motorista":"Maria Souza"}
+-> esperado 200: OK
+
+================ ERRO-01 — segunda ONG tenta aceitar a mesma doação ================
+
+### ERRO-01.1 Doador publica
+$ curl -X POST http://localhost:3000/api/doacoes -d '{"tipo":"Arroz E1-090731","quantidade":"20 kg","validade":"2026-12-07"}'
+HTTP 201
+{"id":17,"tipo":"Arroz E1-090731","quantidade":"20 kg","validade":"2026-12-07","status":"disponivel","ong":null,"criada_em":"2026-12-02T12:07:34.386Z","aceita_em":null,"retirada_em":null,"motorista":null}
+-> esperado 201: OK
+
+### ERRO-01.2 Primeira ONG aceita
+$ curl -X POST http://localhost:3000/api/doacoes/17/aceitar -d '{"ong":"ONG Esperança"}'
+HTTP 200
+{"id":17,"tipo":"Arroz E1-090731","quantidade":"20 kg","validade":"2026-12-07","status":"aceita","ong":"ONG Esperança","criada_em":"2026-12-02T12:07:34.386Z","aceita_em":"2026-12-02T12:07:34.726Z","retirada_em":null,"motorista":null}
+-> esperado 200: OK
+
+### ERRO-01.3 Segunda ONG tenta aceitar — 409
+$ curl -X POST http://localhost:3000/api/doacoes/17/aceitar -d '{"ong":"ONG Recomeço"}'
+HTTP 409
+{"erro":"Doação já foi aceita por outra ONG"}
+-> esperado 409: OK
+
+### ERRO-01.4 Rastreio — continua com a primeira ONG
+$ curl -X GET http://localhost:3000/api/doacoes/17
+HTTP 200
+{"id":17,"tipo":"Arroz E1-090731","quantidade":"20 kg","validade":"2026-12-07","status":"aceita","ong":"ONG Esperança","criada_em":"2026-12-02T12:07:34.386Z","aceita_em":"2026-12-02T12:07:34.726Z","retirada_em":null,"motorista":null}
+-> esperado 200: OK
+
+================ ERRO-02 — retirada de doação ainda não aceita ================
+
+### ERRO-02.1 Doador publica
+$ curl -X POST http://localhost:3000/api/doacoes -d '{"tipo":"Leite E2-090731","quantidade":"15 litros","validade":"2026-12-06"}'
+HTTP 201
+{"id":18,"tipo":"Leite E2-090731","quantidade":"15 litros","validade":"2026-12-06","status":"disponivel","ong":null,"criada_em":"2026-12-02T12:07:35.321Z","aceita_em":null,"retirada_em":null,"motorista":null}
+-> esperado 201: OK
+
+### ERRO-02.2 Motorista tenta confirmar a retirada — 409
+$ curl -X POST http://localhost:3000/api/doacoes/18/retirar -d '{"motorista":"Maria Souza"}'
+HTTP 409
+{"erro":"Somente doações aceitas podem ter a retirada confirmada"}
+-> esperado 409: OK
+
+### ERRO-02.3 Rastreio — continua disponivel, sem motorista
+$ curl -X GET http://localhost:3000/api/doacoes/18
+HTTP 200
+{"id":18,"tipo":"Leite E2-090731","quantidade":"15 litros","validade":"2026-12-06","status":"disponivel","ong":null,"criada_em":"2026-12-02T12:07:35.321Z","aceita_em":null,"retirada_em":null,"motorista":null}
+-> esperado 200: OK
+
+================ Resultado ================
+Todos os passos com o resultado esperado.

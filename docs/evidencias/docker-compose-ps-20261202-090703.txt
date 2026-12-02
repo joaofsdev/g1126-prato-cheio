@@ -1,0 +1,11 @@
+Evidência: estado dos serviços do docker compose
+Gerado em 2026-12-02 09:07:03 -0300 a partir da main (20b1065), com o seed aplicado (npm run seed -- --limpar)
+
+$ docker compose ps
+NAME                           IMAGE                   COMMAND                  SERVICE    CREATED              STATUS                        PORTS
+g1126-prato-cheio-app-1        g1126-prato-cheio-app   "docker-entrypoint.s…"   app        About a minute ago   Up About a minute (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+g1126-prato-cheio-db-1         postgres:16-alpine      "docker-entrypoint.s…"   db         10 minutes ago       Up 10 minutes (healthy)       0.0.0.0:5434->5432/tcp, [::]:5434->5432/tcp
+g1126-prato-cheio-db-teste-1   postgres:16-alpine      "docker-entrypoint.s…"   db-teste   10 minutes ago       Up 10 minutes (healthy)       0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+
+$ curl http://localhost:3000/api/saude
+{"ok":true} [HTTP 200]
