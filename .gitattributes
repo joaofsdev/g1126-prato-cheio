@@ -1,0 +1,3 @@
+# Scripts shell sempre com LF. Com CRLF (checkout no Windows com core.autocrlf=true)
+# o bash falha com "$'\r': command not found".
+*.sh text eol=lf
