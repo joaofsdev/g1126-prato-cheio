@@ -3,7 +3,11 @@
 *Trabalho 3 · confronto do produto com os critérios de aceite da Unidade 1 (e das histórias que vieram depois)*
 
 Todas as evidências citadas aqui foram geradas por comandos executados de verdade, no dia **02/12/2026**,
-a partir da `main` integrada (commit `20b1065`, depois dos PRs #14 a #17). Os arquivos estão em
+a partir da `main` integrada (commit `20b1065`, depois dos PRs #14 a #17).
+
+As evidências complementares do cenário CEL-03 foram geradas na mesma data, na branch `test/validacao-conexao-instavel`, a partir do commit `1586075`, após a integração do PR #19.
+
+Os arquivos estão em
 [`docs/evidencias/`](evidencias/):
 
 | Evidência | Arquivo | Como foi gerada |
@@ -41,12 +45,12 @@ Os critérios 0.x e 8x estão em [`analise.md`](analise.md#critérios-de-aceite)
 | **8a** retirada de doação aceita → `retirada`, motorista e `retirada_em` | ✅ | `UPDATE … WHERE status = 'aceita'`. | `[8.1]`, `[8.2]`; C2 (API e tela); prints [C2-02](evidencias/prints/C2-02-retirada-confirmada.png), [C2-03](evidencias/prints/C2-03-rastreio-retirada.png) |
 | **8b** sem motorista → recusa sem alterar | ✅ | 400. | `[8.3]` |
 | **8c** doação fora do status `aceita` → recusa e preserva | ✅ | 409 "Somente doações aceitas podem ter a retirada confirmada". | `[8.7]`; ERRO-02 (API e tela); print [ERRO-02-01](evidencias/prints/ERRO-02-01-mensagem-retirada-sem-aceite.png) |
-| **8d** retirada já confirmada → impede duplicado, inclusive simultâneo | ✅ | | `[8.8]`, `[8.9]` |
+| **8d** retirada já confirmada → impede duplicado, inclusive simultâneo | ✅ | Os testes existentes validam o bloqueio de retiradas duplicadas, inclusive simultâneas. O CEL-03 complementa essa validação, demonstrando que o reenvio após perda da resposta HTTP retorna 409 e preserva integralmente o registro original. | `[8.8]`, `[8.9]`; CEL-03 em `e2e/tests/celular.spec.ts`; print [CEL-03-02](evidencias/prints/CEL-03-02-reenvio-retirada-ja-confirmada.png) |
 | **9a** filtro por parte do tipo de alimento | ✅ | `filtrarPorTipo` em `public/filtro.js`, usado pela página e pelos testes. | `tests/filtro-doacoes.test.js`; e2e C1 passo 3; print [C1-04](evidencias/prints/C1-04-filtro-por-tipo.png) |
 | **9b** ignora maiúsculas/minúsculas e espaços nas pontas | ✅ | | `tests/filtro-doacoes.test.js` (2 testes); e2e C1 filtra com "BOLO DE CENOURA" |
 | **9c** sem resultado → "Nenhuma doação encontrada." | ✅ | | `tests/filtro-doacoes.test.js`; e2e C1 confere a mensagem na tela |
 | **9d** limpar o campo restaura a lista completa | ✅ | | `tests/filtro-doacoes.test.js`; e2e C1 passo 4 |
-| **H8 (história)** confirmar a retirada **pelo celular, com conexão instável** | ⚠️ | A confirmação funciona no viewport de celular e, sem conexão, a tela avisa e nada é gravado; o reenvio funciona. **Mas o Playwright simula ausência total de conexão (offline), não conexão instável** (lenta, com perdas, caindo no meio do pedido), e não houve teste em aparelho real. | CEL-01 e CEL-02 em `e2e/tests/celular.spec.ts`; prints [CEL-01-02](evidencias/prints/CEL-01-02-retirada-confirmada-no-celular.png), [CEL-02-01](evidencias/prints/CEL-02-01-aviso-sem-conexao.png), [CEL-02-02](evidencias/prints/CEL-02-02-reenvio-apos-reconectar.png) |
+| **H8 (história)** confirmar a retirada **pelo celular, com conexão instável** | ⚠️ | A confirmação funciona no viewport de celular. Foram simuladas a ausência total de conexão e a perda da resposta HTTP após a gravação da retirada. O reenvio preserva os dados originais. Ainda não houve validação em aparelho físico ou rede móvel real. | CEL-01, CEL-02 e CEL-03 em `e2e/tests/celular.spec.ts`; prints [CEL-01-02](evidencias/prints/CEL-01-02-retirada-confirmada-no-celular.png), [CEL-02-01](evidencias/prints/CEL-02-01-aviso-sem-conexao.png), [CEL-02-02](evidencias/prints/CEL-02-02-reenvio-apos-reconectar.png), [CEL-03-03](evidencias/prints/CEL-03-03-rastreio-retirada-preservada.png) |
 | **H4 (história)** motorista confirma a coleta pelo celular | ⚠️ | É a mesma funcionalidade da H8, com o mesmo limite. | Mesmas de H8 |
 | **Regra 3** ONG aceita e não retira | ❌ | Regra ausente: depende da decisão da Marta (coordenadora). Não foi implementada de propósito. | [`analise.md` → Regra 3](analise.md#regra-3--o-que-acontece-quando-uma-ong-aceita-e-não-realiza-a-retirada) |
 | **Autenticação** (risco da análise) | ❌ | Qualquer pessoa pode aceitar em nome de qualquer ONG. Fora do escopo; por isso não há teste de 401/403. | [`analise.md` → Riscos](analise.md#riscos) |
@@ -138,13 +142,40 @@ autenticação, então não existe usuário de teste.
 - **Esperado e obtido:** CEL-01, retirada confirmada no celular e rastreio com o motorista. CEL-02, aviso
   "Sem conexão com o servidor. Tente de novo.", a doação continua `aceita` sem motorista, e depois de
   reconectar o mesmo formulário confirma a retirada. **Status: ✅ passou**, dentro do limite abaixo.
-- **Limite:** isto **não** é conexão instável. Uma rede lenta, que perde pacotes ou cai no meio da
-  requisição (o pedido chega ao servidor mas a resposta não volta) não foi simulada. Também não houve
-  teste em aparelho real. Por isso H4/H8 ficam ⚠️.
+- **Limite:** o CEL-02 simula ausência total de conexão. A perda da resposta após o processamento da retirada passou a ser coberta pelo CEL-03. Ainda não foram realizados testes em aparelho físico ou em condições reais de instabilidade de rede. Por isso H4/H8 permanecem ⚠️.
 
 | Página no celular | Retirada confirmada | Sem conexão | Reenvio após reconectar |
 |---|---|---|---|
 | ![Página no celular](evidencias/prints/CEL-01-01-pagina-no-celular.png) | ![Retirada confirmada no celular](evidencias/prints/CEL-01-02-retirada-confirmada-no-celular.png) | ![Aviso de sem conexão](evidencias/prints/CEL-02-01-aviso-sem-conexao.png) | ![Retirada confirmada depois de reconectar](evidencias/prints/CEL-02-02-reenvio-apos-reconectar.png) |
+
+### CEL-03 — perda da resposta após confirmação da retirada
+
+- **Objetivo:** validar a integridade dos dados quando o servidor confirma a retirada, mas a resposta não chega ao motorista.
+- **Funcionalidades:** H4, H8, H5 e critério 8d.
+- **Como:** teste automatizado com Playwright, utilizando o viewport do Pixel 7 e interceptação da resposta HTTP após o processamento da requisição pelo servidor.
+- **Ambiente:** aplicação integrada ao PostgreSQL 16, executada via Docker Compose.
+- **Data da execução:** 02/12/2026.
+
+| # | Passo | Esperado | Obtido | Status |
+|---|---|---|---|:--:|
+| 1 | Publicar e aceitar uma doação pela API | Doação com status `aceita` | Igual ao esperado | ✅ |
+| 2 | Confirmar a retirada e interromper a entrega da resposta | Servidor retorna HTTP 200, mas a interface apresenta erro de conexão | Igual ao esperado | ✅ |
+| 3 | Consultar a doação pela API | Status `retirada`, motorista e horário registrados | Igual ao esperado | ✅ |
+| 4 | Reenviar a confirmação da retirada | HTTP 409 — Doação já foi retirada | Igual ao esperado | ✅ |
+| 5 | Comparar os dados antes e depois do reenvio | Registro original permanece inalterado | Igual ao esperado | ✅ |
+| 6 | Consultar o rastreio pela interface | Status `retirada`, ONG e motorista preservados | Igual ao esperado | ✅ |
+
+**Resultado:** teste aprovado (`1 passed`). A retirada permanece registrada no PostgreSQL, mesmo quando a resposta HTTP não chega ao navegador. O reenvio não modifica os dados originais.
+
+**Limitação:** a mensagem de erro pode confundir o motorista, pois a retirada já foi processada. Recomenda-se avaliar uma melhoria futura na comunicação ao usuário. O cenário utiliza falha simulada e não substitui testes em dispositivo físico ou rede móvel real.
+
+**Evidências:**
+
+| Perda da resposta | Reenvio bloqueado | Rastreabilidade preservada |
+|---|---|---|
+| ![Perda da resposta](evidencias/prints/CEL-03-01-perda-resposta-apos-retirada.png) | ![Reenvio bloqueado](evidencias/prints/CEL-03-02-reenvio-retirada-ja-confirmada.png) | ![Rastreabilidade preservada](evidencias/prints/CEL-03-03-rastreio-retirada-preservada.png) |
+
+[Execução do teste automatizado CEL-03](evidencias/prints/CEL-03-00-execucao-teste.png).
 
 ### Resumo dos cenários
 
@@ -155,6 +186,7 @@ autenticação, então não existe usuário de teste.
 | ERRO-01 | ✅ | ✅ | ✅ |
 | ERRO-02 | ✅ | ✅ | ✅ |
 | CEL-01 / CEL-02 | — | — | ✅ (offline simulado, ver limite) |
+| CEL-03 | — | — | ✅ (perda da resposta HTTP simulada e integridade dos dados validada) |
 
 **Os testes falham quando devem:** removendo a condição `status = 'disponivel'` do `UPDATE` do aceite
 (`src/repositorio.js`), o ERRO-01 falhou (1 falhou, 3 passaram). O arquivo foi restaurado depois
@@ -182,9 +214,7 @@ O workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) roda em tod
 - **Sem autenticação:** o nome da ONG e do motorista é digitado, não verificado. Qualquer pessoa pode
   aceitar ou retirar em nome de outra.
 - **Regra 3 não decidida:** uma doação aceita e nunca retirada fica `aceita` para sempre.
-- **Conexão instável não testada:** só a ausência total de conexão foi simulada, e não houve teste em
-  aparelho real. Se a conexão cair **depois** de o servidor gravar a retirada, o motorista vê "Sem
-  conexão" e, ao reenviar, recebe 409 "Doação já foi retirada", o que pode confundir. Esse caso não tem teste.
+- **Conexão instável parcialmente testada:** foram simuladas a ausência total de conexão (CEL-02) e a perda da resposta HTTP após a gravação da retirada (CEL-03). O novo teste comprova que o reenvio retorna HTTP 409 e preserva integralmente os dados originais. Entretanto, a mensagem de erro ainda pode confundir o motorista. Permanecem pendentes os testes em aparelho físico e rede móvel real.
 - **A retirada não confere a validade:** uma doação aceita pode ser retirada depois de vencida.
 - **Filtro só no navegador:** a H9 filtra a lista já carregada. Não há filtro na API.
 - **Lista não se atualiza sozinha:** uma ONG com a página aberta só vê o aceite de outra ao recarregar
@@ -214,3 +244,5 @@ Claude Code, a partir dos critérios da análise. A verificação foi feita assi
 - toda evidência acima vem de um comando executado de verdade, e os arquivos estão em `docs/evidencias/`;
 - os prints foram abertos e conferidos um a um;
 - o teste de exclusividade foi quebrado de propósito para confirmar que falha.
+
+O cenário complementar CEL-03 e sua documentação foram desenvolvidos com auxílio do ChatGPT. O teste foi executado localmente com Playwright, utilizando a aplicação integrada ao PostgreSQL via Docker Compose. As quatro evidências geradas foram conferidas individualmente.
