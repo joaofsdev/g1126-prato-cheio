@@ -8,10 +8,10 @@ a partir da `main` integrada (commit `20b1065`, depois dos PRs #14 a #17). Os ar
 
 | Evidência | Arquivo | Como foi gerada |
 |---|---|---|
-| Serviços no ar (app + PostgreSQL), todos `healthy` | [`docker-compose-ps-20261202-090703.txt`](evidencias/docker-compose-ps-20261202-090703.txt) | `docker compose up -d --build` + seed + `docker compose ps` |
-| 82 testes automatizados contra o PostgreSQL real | [`testes-vitest-20261202-090704.txt`](evidencias/testes-vitest-20261202-090704.txt) | `npx vitest run --reporter=verbose` |
-| 6 testes pela interface (Playwright) | [`playwright-20261202-090714.txt`](evidencias/playwright-20261202-090714.txt) e [`playwright-report/`](evidencias/playwright-report/index.html) | `cd e2e && npx playwright test` |
-| Cenários pela API, com cada requisição e resposta | [`api-cenarios-20261202-090731.txt`](evidencias/api-cenarios-20261202-090731.txt) | `bash scripts/evidencias-api.sh` |
+| Serviços no ar (app + PostgreSQL), todos `healthy` | [`docker-compose-ps-20261202-094141.txt`](evidencias/docker-compose-ps-20261202-094141.txt) | `docker compose up -d --build` + seed + `docker compose ps` |
+| 82 testes automatizados contra o PostgreSQL real | [`testes-vitest-20261202-094143.txt`](evidencias/testes-vitest-20261202-094143.txt) | `npx vitest run --reporter=verbose` |
+| 6 testes pela interface (Playwright) | [`playwright-20261202-094154.txt`](evidencias/playwright-20261202-094154.txt) e [`playwright-report/`](evidencias/playwright-report/index.html) | `cd e2e && npx playwright test` |
+| Cenários pela API, com cada requisição e resposta | [`api-cenarios-20261202-094214.txt`](evidencias/api-cenarios-20261202-094214.txt) | `bash scripts/evidencias-api.sh` |
 | 16 prints da interface | [`prints/`](evidencias/prints/) | gerados pelo Playwright durante os testes |
 | CI verde na `main` (build + testes + e2e) | [run 46877491633](https://github.com/joaofsdev/g1126-prato-cheio/actions/runs/46877491633) | GitHub Actions, push do merge do PR #17 |
 
@@ -24,10 +24,10 @@ Os critérios 0.x e 8x estão em [`analise.md`](analise.md#critérios-de-aceite)
 
 | Critério | Status | Justificativa | Evidência |
 |---|:--:|---|---|
-| **0.1a** publicar cria `disponivel` e registra `criada_em` | ✅ | A API devolve 201 com status `disponivel` e `criada_em` preenchido. | `[0.1a]` em `tests/doacoes.test.js`; C1.1 em [`api-cenarios`](evidencias/api-cenarios-20261202-090731.txt); print [C1-03](evidencias/prints/C1-03-doacao-publicada-na-lista.png) |
+| **0.1a** publicar cria `disponivel` e registra `criada_em` | ✅ | A API devolve 201 com status `disponivel` e `criada_em` preenchido. | `[0.1a]` em `tests/doacoes.test.js`; C1.1 em [`api-cenarios`](evidencias/api-cenarios-20261202-094214.txt); print [C1-03](evidencias/prints/C1-03-doacao-publicada-na-lista.png) |
 | **0.1b** campo obrigatório ausente ou quantidade zero → recusa, nada gravado | ✅ | 400 com mensagem do campo; a tabela continua vazia. | `[0.1b]` (3 testes) em `tests/doacoes.test.js` |
 | **0.2a** todas as publicadas aparecem | ✅ | A lista traz todas as disponíveis, ordenadas pela validade. | `[0.2a]`; C1 em `tests/integracao.test.js`; print [C1-01](evidencias/prints/C1-01-lista-inicial.png) (5 doações do seed) |
-| **0.2b** doação aceita sai da lista | ✅ | O `SELECT` filtra `status = 'disponivel'`. | `[0.2b]`; C1.4 em [`api-cenarios`](evidencias/api-cenarios-20261202-090731.txt); print [C1-05](evidencias/prints/C1-05-aceita-saiu-da-lista.png) |
+| **0.2b** doação aceita sai da lista | ✅ | O `SELECT` filtra `status = 'disponivel'`. | `[0.2b]`; C1.4 em [`api-cenarios`](evidencias/api-cenarios-20261202-094214.txt); print [C1-05](evidencias/prints/C1-05-aceita-saiu-da-lista.png) |
 | **0.3a** aceite com ONG registra `ong` e `aceita_em`; sem ONG é recusado | ✅ | `UPDATE` atômico grava ONG e instante; ONG vazia → 400. | `[0.3a]` (2 testes); print [C1-06](evidencias/prints/C1-06-rastreio-aceita.png) |
 | **0.3b** segundo aceite → 409, mantém o primeiro, inclusive simultâneo | ✅ | `UPDATE … WHERE status = 'disponivel'`; zero linhas alteradas → 409. | `[0.3b]` (3 testes, um com dois pedidos ao mesmo tempo); ERRO-01 (API e tela); print [ERRO-01-02](evidencias/prints/ERRO-01-02-mensagem-ja-aceita.png) |
 | **5a** rastreio devolve tipo, quantidade, validade, status, `criada_em` | ✅ | `GET /api/doacoes/:id` em qualquer status. | `[5a]` em `tests/rastreio.test.js` |
@@ -80,7 +80,7 @@ autenticação, então não existe usuário de teste.
 | 4 | Informar "ONG Esperança" e aceitar | 200; a doação some da lista | Sumiu; nenhuma mensagem de erro | ✅ |
 | 5 | Consultar o rastreio pelo número | status `aceita`, ONG, "Aceita em" preenchido, motorista "—" | Igual ao esperado | ✅ |
 
-- **Evidência:** API → `[C1]` em [`testes-vitest`](evidencias/testes-vitest-20261202-090704.txt) e C1.1–C1.5 em [`api-cenarios`](evidencias/api-cenarios-20261202-090731.txt); tela → [`playwright`](evidencias/playwright-20261202-090714.txt).
+- **Evidência:** API → `[C1]` em [`testes-vitest`](evidencias/testes-vitest-20261202-094143.txt) e C1.1–C1.5 em [`api-cenarios`](evidencias/api-cenarios-20261202-094214.txt); tela → [`playwright`](evidencias/playwright-20261202-094154.txt).
 
 | 1. Lista inicial (seed) | 2. Cadastro preenchido | 3. Publicada na lista |
 |---|---|---|
@@ -102,7 +102,7 @@ autenticação, então não existe usuário de teste.
 | 3 | Consultar o rastreio | status `retirada`, ONG, motorista e "Retirada em" preenchidos | Igual ao esperado | ✅ |
 | (API) | Instantes | `criada_em ≤ aceita_em ≤ retirada_em` | Conferido em `tests/integracao.test.js` | ✅ |
 
-- **Evidência:** `[C2]` em [`testes-vitest`](evidencias/testes-vitest-20261202-090704.txt); C2.1–C2.4 em [`api-cenarios`](evidencias/api-cenarios-20261202-090731.txt).
+- **Evidência:** `[C2]` em [`testes-vitest`](evidencias/testes-vitest-20261202-094143.txt); C2.1–C2.4 em [`api-cenarios`](evidencias/api-cenarios-20261202-094214.txt).
 
 | 1. Retirada preenchida | 2. Retirada confirmada | 3. Rastreio da retirada |
 |---|---|---|
@@ -114,7 +114,7 @@ autenticação, então não existe usuário de teste.
 - **Funcionalidades:** H0, Regra 2, H5.
 - **Passos:** publicar; abrir a página em duas abas; a "ONG Esperança" aceita na primeira; a "ONG Recomeço", na segunda aba (que ainda mostra a doação), clica em Aceitar.
 - **Esperado:** HTTP **409** com `{"erro":"Doação já foi aceita por outra ONG"}`; a mensagem aparece na tela; o rastreio mantém a primeira ONG.
-- **Obtido:** igual ao esperado (ERRO-01.3 em [`api-cenarios`](evidencias/api-cenarios-20261202-090731.txt): `HTTP 409 {"erro":"Doação já foi aceita por outra ONG"}`; ERRO-01.4: `ong` = "ONG Esperança"). **Status: ✅ passou.**
+- **Obtido:** igual ao esperado (ERRO-01.3 em [`api-cenarios`](evidencias/api-cenarios-20261202-094214.txt): `HTTP 409 {"erro":"Doação já foi aceita por outra ONG"}`; ERRO-01.4: `ong` = "ONG Esperança"). **Status: ✅ passou.**
 
 | 1. Segunda ONG ainda vê a doação | 2. Mensagem de erro na tela |
 |---|---|
@@ -126,7 +126,7 @@ autenticação, então não existe usuário de teste.
 - **Funcionalidades:** H8, H5, H2.
 - **Passos:** publicar; sem aceitar, informar o número e o motorista e confirmar a retirada.
 - **Esperado:** HTTP **409** com `{"erro":"Somente doações aceitas podem ter a retirada confirmada"}`; a mensagem aparece na tela; a doação continua `disponivel` e na lista.
-- **Obtido:** igual ao esperado (ERRO-02.2 e ERRO-02.3 em [`api-cenarios`](evidencias/api-cenarios-20261202-090731.txt)). **Status: ✅ passou.**
+- **Obtido:** igual ao esperado (ERRO-02.2 e ERRO-02.3 em [`api-cenarios`](evidencias/api-cenarios-20261202-094214.txt)). **Status: ✅ passou.**
 
 ![Mensagem: Somente doações aceitas podem ter a retirada confirmada](evidencias/prints/ERRO-02-01-mensagem-retirada-sem-aceite.png)
 
@@ -192,7 +192,12 @@ O workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) roda em tod
 - **Revisão de código:** os PRs #14 a #17 e o de documentação foram integrados **sem revisão humana**,
   por causa do prazo da apresentação, só com o CI verde. A revisão posterior foi pedida a @iagokoch
   (ver [`retrospectiva.md`](retrospectiva.md)).
-- **Interface sem redesign:** o visual continua o do walking skeleton. O redesign ficou como próximo passo.
+- **Interface redesenhada, mas validada só no Chromium:** o redesign (antes e depois em
+  [`redesign-antes.png`](evidencias/prints/redesign-antes.png) e
+  [`redesign-depois.png`](evidencias/prints/redesign-depois.png)) passou nos 6 testes do Playwright no
+  desktop e no viewport do Pixel 7. Não foi testado em Firefox, Safari, num celular físico nem com leitor
+  de tela. O contraste foi calculado (texto branco no verde `#2f6b3f`: 6,4:1; todos os pares de texto acima de 4,5:1), não medido por ferramenta
+  de auditoria.
 
 ## Mudanças de critério ao longo do semestre
 

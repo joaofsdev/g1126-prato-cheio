@@ -4,7 +4,8 @@
 - **PRs desta atividade:** [#14](https://github.com/joaofsdev/g1126-prato-cheio/pull/14) (sistema completo no Docker),
   [#15](https://github.com/joaofsdev/g1126-prato-cheio/pull/15) (filtro em módulo + `data-testid`),
   [#16](https://github.com/joaofsdev/g1126-prato-cheio/pull/16) (cenários de integração),
-  [#17](https://github.com/joaofsdev/g1126-prato-cheio/pull/17) (Playwright, seed e job `e2e`) e o PR de documentação.
+  [#17](https://github.com/joaofsdev/g1126-prato-cheio/pull/17) (Playwright, seed e job `e2e`),
+  [#18](https://github.com/joaofsdev/g1126-prato-cheio/pull/18) (documentação) e o PR do redesign da interface.
 
 ## Ponto de partida
 
@@ -81,7 +82,7 @@ A suíte começou com **77 testes** e terminou com **82**.
 | Credenciais do compose vindas do `.env`, com os valores antigos como padrão | Quem já usava o compose não precisa mudar nada. |
 | Seed só insere com a tabela vazia; `--limpar` é explícito | Não apagar sem querer os dados de quem roda `npm run seed`. |
 | Prints e relatório versionados em `docs/evidencias/` e também publicados como artifact no CI | A banca vê os prints no GitHub sem baixar nada, e o CI prova que eles são reproduzíveis. |
-| **Sem redesign visual nesta atividade** | Só o necessário para a integração (`data-testid`). O redesign fica como próximo passo. |
+| **Redesign da interface no fim do dia, só com o contrato dos testes intacto** | Ver a seção abaixo. Entrou depois da integração, com CI verde, sem mudar nenhum teste. |
 | H4/H8 como ⚠️ | O Playwright simula **ausência total** de conexão, não conexão instável. |
 | Regra 3 e autenticação só documentadas | A Regra 3 depende da Marta. Autenticação está fora do escopo. |
 
@@ -104,6 +105,43 @@ A suíte começou com **77 testes** e terminou com **82**.
 - **O que faríamos diferente:** abrir os PRs **mais cedo**, um por vez, assim que cada parte ficasse
   pronta, e não todos no dia da entrega, para dar tempo de revisão.
 
+### Decisão: redesign da interface
+
+- **Antes e depois** (mesma tela, desktop 1280 px, banco do seed):
+  [`redesign-antes.png`](evidencias/prints/redesign-antes.png) →
+  [`redesign-depois.png`](evidencias/prints/redesign-depois.png).
+
+| Antes | Depois |
+|---|---|
+| Estilo padrão do navegador numa coluna de 640 px, com dois terços da tela vazios | Duas colunas no desktop: doador, motorista e Vigilância à esquerda; ONG e lista à direita. No celular empilha na ordem do HTML |
+| Todos os botões com o mesmo peso | Um botão principal verde por etapa; "Aceitar" com contorno; "Consultar" secundário |
+| Erro só em vermelho | Erro e sucesso com ícone, borda e fundo (não dependem só da cor) |
+| Item da lista em uma linha de texto corrido | Item em "etiqueta": tipo em destaque, quantidade e validade abaixo |
+| Etapas sem distinção | Etiqueta de etapa ("1 · Doador", "2 · ONG", "3 · Motorista", "4 · Vigilância Sanitária") |
+
+- **Direção:** a cadeia de uma doação, com jeito de etiqueta de cozinha. Neutros quase cinza
+  levemente quentes, um único destaque verde-folha (`#2f6b3f`, contraste 6,4:1 com texto branco; todos os pares de texto acima de 4,5:1),
+  fonte do sistema (sem CDN, a demo funciona offline), espaçamento na escala de 4 px e foco visível.
+  O CSS foi para `public/estilos.css`. Feito com a skill *unslop* (Damir Sokolovsky, @heydamir, CC BY 4.0).
+- **Contrato que não podia quebrar:** antes de mexer, listamos tudo de que os testes dependem na tela:
+  - `data-testid`;
+  - labels de `getByLabel`;
+  - grupos (`<fieldset>` + `<legend>`);
+  - nomes dos botões e textos das mensagens;
+  - IDs usados pelo JS;
+  - a linha do `import` que o teste unitário procura.
+
+  Nenhum teste foi alterado. As mensagens que os testes exigem vazias (`toBeEmpty`) ganharam ícone
+  por CSS (`::before`), não por elemento.
+- **Única mudança de JS do redesign, só na apresentação do item, mesmo texto final.** O item da lista
+  passou a ser montado em `<span>`s com `document.createElement` + `textContent`, nunca `innerHTML`,
+  porque o tipo de alimento vem do usuário. Os separadores (" — ", " (", ") ") continuam no texto,
+  ocultos só na tela. Conferimos o `textContent` dos 5 itens do seed antes e depois: idênticos
+  caractere por caractere (`cmp` sem diferença). Também publicamos um tipo com
+  `<img src=x onerror=…>`: ele aparece como texto e nada executa.
+- **Resultado:** 82 testes e os 6 do Playwright verdes sem tocar em nenhum teste. Os 16 prints e as
+  evidências com data e hora foram gerados de novo.
+
 ## Aprendizados
 
 - **Integração vai além do merge.** As branches já estavam na `main` e mesmo assim faltava provar
@@ -113,6 +151,9 @@ A suíte começou com **77 testes** e terminou com **82**.
   ERRO-01 falhou. Sem isso, um teste verde poderia estar verde por acaso.
 - **Testar pela tela exige seletores pensados para isso.** Os `data-testid` e os `<fieldset>` com
   `<legend>` (que viram grupos acessíveis) deixaram os testes legíveis e estáveis.
+- **Contrato explícito deixa mudar o visual sem medo.** Com a lista do que os testes usam na mão, o
+  redesign trocou a página inteira sem alterar um teste, e a prova de que nada quebrou foi a mesma
+  suíte de sempre.
 - **O CI pega o que esquecemos de rodar.** Depois de criar `e2e/`, não rodamos o `npm test` da raiz
   antes do push. O CI rodou e a falha apareceu na hora. Localmente ela se reproduziu igual
   (2 arquivos falhando, 82 testes passando).
@@ -128,9 +169,8 @@ A suíte começou com **77 testes** e terminou com **82**.
 
 ## Próximos passos
 
-1. **Revisão posterior** dos PRs #14 a #17 e do PR de documentação por @iagokoch.
-2. **Redesign da interface.** O visual ainda é o do walking skeleton. Os `data-testid` e os testes e2e
-   permitem mudar o visual com segurança: se um fluxo quebrar, o CI avisa.
+1. **Revisão posterior** dos PRs #14 a #18 e do PR do redesign por @iagokoch.
+2. Testar a interface nova num celular real e com leitor de tela (hoje só o viewport do Pixel 7 no Playwright).
 3. Teste de conexão instável (rede lenta, queda depois de o servidor gravar) para fechar H4/H8.
 4. Decisão da Marta sobre a Regra 3. Depois, autenticação das ONGs.
 
@@ -143,7 +183,7 @@ seed, workflow e documentação. O grupo definiu as regras do processo:
 - nada de força-push;
 - merge só com CI verde;
 - H4/H8 como parcial;
-- sem redesign agora.
+- redesign só depois da integração, sem alterar testes e com a opção de JS aprovada pelo grupo.
 
 Toda evidência citada nos documentos vem de comandos executados de verdade, e os arquivos estão em
 `docs/evidencias/`.
