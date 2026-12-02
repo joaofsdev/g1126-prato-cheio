@@ -151,7 +151,7 @@ Essa restrição exige que a solução controle o estado da doação e impeça u
 ## Critérios de aceite
 
 Cada critério tem um código (ex.: `0.1a`) que aparece no nome do teste correspondente em `tests/doacoes.test.js`.
-Os critérios das histórias implementadas na Atividade 2 (5a–5d e 6a–6d) estão em `docs/projeto.md`. Os critérios da História 8, implementada nesta evolução, estão descritos abaixo.
+Os critérios das histórias implementadas na Atividade 2 (5a–5d e 6a–6d) e da História 9 (9a–9d, filtro por tipo) estão em `docs/projeto.md`. A situação de cada critério, com evidências, está em `docs/validacao.md`. Os critérios da História 8, implementada nesta evolução, estão descritos abaixo.
 
 ### História 0.1 — Publicar doação
 
@@ -183,7 +183,7 @@ Os critérios das histórias implementadas na Atividade 2 (5a–5d e 6a–6d) es
 |---|---|---|---|
 | Condição de corrida no aceite: duas ONGs enviam POST /api/doacoes/:id/aceitar quase ao mesmo tempo; a implementação original fazia ler status → checar → gravar em passos separados, então ambas podiam passar pela checagem antes de qualquer uma gravar. | Média (aumenta com o uso real, em produção) | Alto — duas ONGs se deslocam para retirar o mesmo lote | Implementado. marcarComoAceita agora faz um UPDATE atômico (`UPDATE doacoes SET status='aceita', ong=$1, aceita_em=now() WHERE id=$2 AND status='disponivel'` — sintaxe do PostgreSQL desde a Atividade 2) e checa alteradas (linhas afetadas): se zero, a doação já foi aceita e o sistema recusa com HTTP 409. Coberto pelo teste "quando duas ONGs tentam aceitar ao mesmo tempo, só uma consegue" (tests/doacoes.test.js). |
 | Doação vencida continua visível: listarDisponiveis() não filtra por validade, então uma ONG pode ver e tentar aceitar um alimento já impróprio para consumo. | Média | Alto — risco de segurança alimentar (envolve o regulador, Anvisa) | **Implementado na Atividade 2 (História 6).** `listarDisponiveis()` e o aceite filtram `validade >= CURRENT_DATE` (fuso de São Paulo) e a publicação recusa validade no passado. Coberto pelos testes `[6a]`–`[6d]` em `tests/vencidas.test.js`. |
-| Falta de autenticação permite que qualquer pessoa aceite em nome de qualquer ONG | Alta (é o comportamento atual) | Médio | Aceito como limitação documentada da U1 (escopo do walking skeleton); autenticação simples por token de ONG entra no backlog da U2, registrada como decisão a revisitar no ADR. Na U1 o nome da ONG é obrigatório no aceite (critério 0.3a), mas não é verificado. |
+| Falta de autenticação permite que qualquer pessoa aceite em nome de qualquer ONG | Alta (é o comportamento atual) | Médio | Aceito como limitação documentada da U1 (escopo do walking skeleton); autenticação simples por token de ONG entra no backlog da U2, registrada como decisão a revisitar no ADR. Na U1 o nome da ONG é obrigatório no aceite (critério 0.3a), mas não é verificado. **Situação em dez/2026:** a autenticação não foi implementada e continua como limitação (ver `docs/validacao.md`). |
 
 ## Hipótese e experimento
 
@@ -204,7 +204,7 @@ Os critérios das histórias implementadas na Atividade 2 (5a–5d e 6a–6d) es
 - **Problema:** Falta de canal rápido entre doadores de alimentos e ONGs receptoras.
 - **Alternativas:** (1) Formulário via Google Forms — simples mas sem integração, sem atualização de status. (2) App mobile nativo — poderoso mas custo alto para MVP. (3) API REST com frontend leve — equilíbrio entre simplicidade e funcionalidade.
 - **Decisão e justificativa:** API REST + página web estática. Permite validar o fluxo ponta a ponta com o mínimo de infraestrutura e possibilita evolução incremental.
-- **Riscos e limitações:** Sem autenticação na U1; sem notificações; sem controle de validade automático (Regra 1 fica para a próxima iteração — ver Riscos); sem decisão sobre a ONG que aceita e não retira (Regra 3, regra ausente).
+- **Riscos e limitações:** Sem autenticação na U1; sem notificações; sem controle de validade automático (Regra 1 ficou para a iteração seguinte e foi implementada na Atividade 2, História 6 — ver Riscos); sem decisão sobre a ONG que aceita e não retira (Regra 3, regra ausente).
 
 ## Rastreabilidade
 
@@ -221,6 +221,7 @@ Como o que foi implementado se liga às histórias, regras e critérios. Os test
 | 5a–5d — consultar rastreio pelo id | História 5 · Vigilância Sanitária | `GET /api/doacoes/:id` → `buscarPorId` | `[5a]`…`[5d]` em `tests/rastreio.test.js` |
 | 6a–6d — vencida não aparece, não é aceita nem publicada | História 6 · Regra 1 · risco "doação vencida" | `validade >= CURRENT_DATE` em `repositorio.js`; validação em `doacoes.js` | `[6a]`…`[6d]` em `tests/vencidas.test.js` |
 | 8a–8d — confirmar retirada, validar motorista e impedir transições indevidas | História 8 · motorista voluntário | Confirmação de retirada na API; status `retirada`, `motorista` e `retirada_em` no PostgreSQL | `tests/retirada.test.js` |
+| 9a–9d — filtrar a lista pelo tipo de alimento | História 9 · ONG | `filtrarPorTipo` em `public/filtro.js` (no navegador) | `tests/filtro-doacoes.test.js`; e2e `[C1]` em `e2e/tests/cenarios-integracao.spec.ts` |
 
 **Ainda não implementado (de propósito):** Regra 3 (regra ausente — aguarda decisão da Marta), autenticação e validação da interface pelo celular com conexão instável. A confirmação de retirada da História 8 está implementada no backend, mas esses requisitos de uso ainda não foram comprovados.
 
