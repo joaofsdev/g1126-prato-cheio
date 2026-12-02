@@ -1,0 +1,13 @@
+# Fica fora da imagem: dependências locais, segredos, testes e documentação.
+node_modules
+.env
+.env.*
+!.env.example
+.git
+.github
+coverage
+docs
+tests
+e2e
+*.log
+*.sqlite
