@@ -1,10 +1,16 @@
 # Prato Cheio — Code4Food
 
+[![CI](https://github.com/joaofsdev/g1126-prato-cheio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/joaofsdev/g1126-prato-cheio/actions/workflows/ci.yml)
+
 Projeto da disciplina **Análise, Projeto e Desenvolvimento Ágil**.
 Conecta doadores de alimentos excedentes a ONGs, antes que a comida se perca.
 
 > Este repositório é a base do produto que evolui nas três unidades:
 > walking skeleton (U1) → incremento guiado pelo projeto (U2) → produto refatorado (U3).
+
+**Integração (Unidade 3):** [validação com evidências](docs/validacao.md) ·
+[roteiro da demo](docs/roteiro-demo.md) · [retrospectiva](docs/retrospectiva.md) ·
+[guia de integração contínua](docs/integracao-continua.md) · [evidências](docs/evidencias/)
 
 ## Integrantes
 - Joao Francisco da Silva — @joaofsdev
@@ -61,6 +67,18 @@ npm run relatorio                        # abre o relatório HTML (docs/evidenci
 Os prints de cada passo vão para `docs/evidencias/prints/`. Para rodar os mesmos cenários pela API
 com `curl` e guardar as respostas: `bash scripts/evidencias-api.sh` (grava em
 `docs/evidencias/api-cenarios-AAAAMMDD-HHMMSS.txt`).
+
+### Resumo: como rodar cada tipo de teste
+
+| Teste | Comando | Precisa de |
+|---|---|---|
+| Unitários + integração (82, PostgreSQL real) | `npm test` | `docker compose up -d db-teste` |
+| Só os cenários de integração (C1, C2, ERRO-01, ERRO-02) | `npx vitest run tests/integracao.test.js` | `db-teste` |
+| Pela interface (Playwright, 6) | `cd e2e && npx playwright test` | sistema no ar + seed |
+| Pela API no sistema no ar (curl) | `bash scripts/evidencias-api.sh` | sistema no ar |
+
+Tudo isso também roda no CI a cada PR. Os resultados e prints de cada cenário estão em
+[`docs/validacao.md`](docs/validacao.md).
 
 ### Desenvolvimento (aplicação rodando no Node, bancos no Docker)
 
@@ -144,9 +162,12 @@ Dockerfile           imagem da aplicação usada pelo serviço app
 docs/analise.md      documento de análise   (Trabalho 1)
 docs/projeto.md      documento de projeto   (Trabalho 2)
 docs/adr/            decisões arquiteturais (Trabalho 2)
-docs/validacao.md    validação e testes     (Trabalho 3)
+docs/validacao.md    validação, cenários de integração e evidências (Trabalho 3)
 docs/refatoracoes.md refatorações feitas    (Trabalho 3)
-docs/demo.md         roteiro da demo        (Trabalho 3)
+docs/roteiro-demo.md roteiro da demo        (Trabalho 3; docs/demo.md aponta para ele)
+docs/retrospectiva.md         retrospectiva da integração (Unidade 3)
+docs/integracao-continua.md   CI, PR, merge, conflito, testes de integração e e2e
+docs/evidencias/     prints do Playwright, relatório HTML e saídas reais dos testes
 docs/retrospectivas/ retrospectiva de cada iteração
 .github/workflows/   pipeline de CI (com PostgreSQL)
 ```
@@ -220,12 +241,12 @@ aceita (`POST /api/doacoes/:id/retirar`), informando seu nome. A doação passa 
 confirmação, mesmo simultânea, é recusada (`409`). Testes em `tests/retirada.test.js`; schema em
 `migrations/002_adiciona_confirmacao_retirada.sql`.
 
-**Pronto para revisão (História 9 — filtrar doações por tipo de alimento):** a ONG pode pesquisar
+**Pronto (História 9 — filtrar doações por tipo de alimento, PR #13):** a ONG pode pesquisar
 as doações disponíveis pelo tipo de alimento diretamente na interface. A filtragem ocorre
 em tempo real, aceita correspondências parciais e ignora diferenças entre letras maiúsculas
 e minúsculas. Quando não há resultados, uma mensagem informativa é apresentada. Ao limpar
-o campo, a listagem completa é restaurada. Testes em `tests/filtro-doacoes.test.js`.
-A integração depende da aprovação da PR e do CI verde.
+o campo, a listagem completa é restaurada. A lógica fica em `public/filtro.js`; critérios 9a–9d em
+`docs/projeto.md`; testes em `tests/filtro-doacoes.test.js` e no cenário e2e C1.
 
 **Falta (limites conhecidos, registrados em `docs/analise.md`):**
 - sem autenticação: qualquer pessoa pode aceitar em nome de qualquer ONG;
