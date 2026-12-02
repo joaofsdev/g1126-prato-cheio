@@ -31,6 +31,37 @@ docker compose ps                # os três serviços devem aparecer como (healt
 A aplicação fica em http://localhost:3000 e aplica as migrations sozinha ao subir. Ela só
 inicia depois que o `db` responde (healthcheck). Usuário, senha e portas vêm do `.env`.
 
+### Dados de exemplo (seed)
+
+```bash
+docker compose exec app node scripts/seed.js            # dentro do contêiner
+npm run seed                                            # ou pelo Node, no banco de DATABASE_URL
+npm run seed -- --limpar                                # APAGA todas as doações e recria os exemplos
+```
+
+Insere 8 doações **fictícias** (`scripts/seed.js`), com datas relativas a hoje: 5 disponíveis
+(pão, sopa, frutas, arroz, feijão), 1 aceita (iogurte, "ONG Esperança"), 1 retirada (marmitas,
+motorista "Carlos Pereira") e 1 **vencida** (leite, ontem), que não aparece na lista (Regra 1).
+Sem `--limpar`, só insere se a tabela estiver vazia. Não há login: o sistema não tem autenticação,
+então não existe usuário de teste.
+
+### Testes de ponta a ponta (Playwright)
+
+Rodam pela interface contra o sistema **no ar** (`docker compose up` + seed), numa pasta separada
+com as próprias dependências:
+
+```bash
+cd e2e
+npm ci                                   # só na primeira vez
+npx playwright install chromium          # só na primeira vez (rede com proxy: NODE_OPTIONS=--use-system-ca)
+npx playwright test                      # BASE_URL=http://outro:3000 para outro endereço
+npm run relatorio                        # abre o relatório HTML (docs/evidencias/playwright-report/)
+```
+
+Os prints de cada passo vão para `docs/evidencias/prints/`. Para rodar os mesmos cenários pela API
+com `curl` e guardar as respostas: `bash scripts/evidencias-api.sh` (grava em
+`docs/evidencias/api-cenarios-AAAAMMDD-HHMMSS.txt`).
+
 ### Desenvolvimento (aplicação rodando no Node, bancos no Docker)
 
 ```bash
@@ -104,7 +135,8 @@ src/db.js            conexão com o PostgreSQL (único arquivo que conhece o dri
 src/migrar.js        aplica as migrations pendentes
 src/erros.js         erros da aplicação com o status HTTP de cada um
 migrations/          schema versionado (.sql)
-scripts/             db:migrar e cópia de dados do SQLite
+scripts/             db:migrar, seed, evidências via curl e cópia de dados do SQLite
+e2e/                 testes de ponta a ponta pela interface (Playwright, dependências próprias)
 public/index.html    interface (funciona no celular)
 tests/               testes automatizados (Vitest + supertest)
 docker-compose.yml   PostgreSQL de desenvolvimento e de testes + a aplicação (serviço app)
