@@ -1,0 +1,572 @@
+/*
+ * Prato Cheio — estilos da interface.
+ *
+ * Direção: a cadeia de uma doação (doador → ONG → motorista → Vigilância), com jeito de
+ * etiqueta de cozinha. Neutros quase cinza levemente quentes, um único destaque verde-folha,
+ * fonte do sistema (sem CDN: a demo funciona offline). Espaçamentos na escala de 4 px.
+ * Redesign feito com a skill unslop (Damir Sokolovsky, @heydamir, CC BY 4.0).
+ */
+
+:root {
+  /* Neutros */
+  --fundo: #f6f5f2;
+  --cartao: #ffffff;
+  --elevado: #efede8;
+  --texto: #1f1b16;
+  --texto-secundario: #5e554a;
+  --texto-suave: #6f675c;
+  --linha: rgba(31, 27, 22, 0.1);
+  --borda-campo: #8c857b;
+
+  /* Destaque (verde-folha) e estados */
+  --destaque: #2f6b3f;
+  --destaque-forte: #245532;
+  --destaque-fundo: #edf4ee;
+  --erro: #b42318;
+  --erro-texto: #8f1d14;
+  --erro-fundo: #fdf0ef;
+
+  /* Tipografia */
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+
+  /* Forma e movimento */
+  --raio-controle: 8px;
+  --raio-cartao: 16px;
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --rapido: 150ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Topo ---------- */
+
+.topo {
+  background: var(--cartao);
+  border-bottom: 1px solid var(--linha);
+}
+
+.topo-conteudo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 32px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.marca {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  align-self: center;
+}
+
+.marca-simbolo {
+  width: 20px;
+  height: 20px;
+  color: var(--destaque);
+}
+
+.topo-descricao {
+  margin: 0;
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+/* ---------- Painel: as quatro etapas ---------- */
+
+.painel {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+  /* A última linha absorve a altura extra da coluna da ONG. */
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "doador     ong"
+    "motorista  ong"
+    "vigilancia ong";
+  align-items: start;
+}
+
+.etapa-doador { grid-area: doador; }
+.etapa-ong { grid-area: ong; }
+.etapa-motorista { grid-area: motorista; }
+.etapa-vigilancia { grid-area: vigilancia; }
+
+.etapa {
+  margin: 0;
+  min-width: 0;
+  padding: 20px 24px 24px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
+  box-shadow: 0 1px 2px rgba(31, 27, 22, 0.05);
+}
+
+/* O <legend> vira o título do cartão (float tira ele de cima da borda). */
+.etapa > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.etapa > legend + * {
+  clear: both;
+}
+
+/* Assinatura: a etiqueta da etapa, que mostra o caminho da doação. */
+.etapa-tag {
+  display: block;
+  margin: 0 0 4px;
+  font-family: var(--fonte-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  color: var(--texto-suave);
+}
+
+.etapa-ong h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.nota {
+  margin: 4px 0 20px;
+  font-size: 14px;
+  color: var(--texto-secundario);
+}
+
+/* ---------- Campos ---------- */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.campo-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.campo-linha-numero {
+  grid-template-columns: 144px minmax(0, 1fr);
+}
+
+.campo-linha-consulta {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+
+.campo-linha-consulta .botao {
+  margin-bottom: 16px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto-secundario);
+}
+
+input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--texto);
+  background: var(--cartao);
+  border: 1px solid var(--borda-campo);
+  border-radius: var(--raio-controle);
+  transition: border-color var(--rapido) var(--curva), box-shadow var(--rapido) var(--curva);
+}
+
+input::placeholder {
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
+input:hover {
+  border-color: var(--texto-secundario);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 3px rgba(47, 107, 63, 0.2);
+}
+
+input[type="number"],
+input[type="date"] {
+  font-family: var(--fonte-mono);
+  font-size: 14px;
+}
+
+.ong-ferramentas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 16px 16px 0;
+  margin-bottom: 16px;
+  background: var(--elevado);
+  border-radius: 12px;
+}
+
+.ong-identificacao {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+/* ---------- Botões ---------- */
+
+.botao {
+  height: 40px;
+  padding: 0 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: var(--raio-controle);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--rapido) var(--curva),
+    border-color var(--rapido) var(--curva),
+    color var(--rapido) var(--curva),
+    transform var(--rapido) var(--curva);
+}
+
+.botao:active {
+  transform: scale(0.98);
+}
+
+.botao-principal {
+  width: 100%;
+  color: #ffffff;
+  background: var(--destaque);
+}
+
+.botao-principal:hover {
+  background: var(--destaque-forte);
+}
+
+.botao-secundario {
+  color: var(--texto);
+  background: var(--elevado);
+  border-color: var(--linha);
+}
+
+.botao-secundario:hover {
+  background: #e6e3dc;
+}
+
+.botao-aceitar {
+  height: 36px;
+  padding: 0 16px;
+  color: var(--destaque);
+  background: var(--cartao);
+  border-color: var(--destaque);
+}
+
+.botao-aceitar:hover {
+  color: #ffffff;
+  background: var(--destaque);
+}
+
+:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+input:focus-visible {
+  outline: none;
+}
+
+/* ---------- Lista de doações: as etiquetas ---------- */
+
+.lista-doacoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lista-doacoes > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 12px 12px 12px 16px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--destaque);
+  border-radius: 12px;
+}
+
+.doacao-titulo {
+  grid-column: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.doacao-numero {
+  font-family: var(--fonte-mono);
+  font-size: 12px;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.doacao-tipo {
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.doacao-detalhes {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 14px;
+  color: var(--texto-secundario);
+}
+
+.doacao-validade {
+  font-family: var(--fonte-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lista-doacoes > li > .botao-aceitar {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* Lista vazia ou erro ao carregar: só texto, sem a etiqueta. */
+.lista-doacoes > li[data-testid="lista-vazia"],
+.lista-doacoes > li[data-testid="lista-erro"] {
+  display: block;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--texto-secundario);
+  background: transparent;
+  border: 1px dashed var(--borda-campo);
+}
+
+/* ---------- Mensagens (não dependem só da cor: ícone + borda + fundo) ---------- */
+
+.erro,
+.sucesso {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.erro:empty,
+.sucesso:empty {
+  display: none;
+}
+
+.erro:not(:empty),
+.sucesso:not(:empty) {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 12px;
+  border-radius: var(--raio-controle);
+  border-left: 4px solid;
+}
+
+.erro:not(:empty) {
+  color: var(--erro-texto);
+  background: var(--erro-fundo);
+  border-left-color: var(--erro);
+}
+
+.sucesso:not(:empty) {
+  color: var(--destaque-forte);
+  background: var(--destaque-fundo);
+  border-left-color: var(--destaque);
+}
+
+/* Ícones via máscara SVG embutida (fora do texto do elemento, sem CDN). */
+.erro:not(:empty)::before,
+.sucesso:not(:empty)::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  background: currentColor;
+  -webkit-mask: var(--icone) center / contain no-repeat;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.erro {
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E");
+}
+
+.sucesso {
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E");
+}
+
+.etapa-ong > .erro {
+  margin: 0 0 12px;
+}
+
+/* ---------- Rastreio ---------- */
+
+.rastreio:empty {
+  display: none;
+}
+
+.rastreio {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 16px 0 0;
+  padding: 16px;
+  background: var(--elevado);
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.rastreio dt {
+  color: var(--texto-secundario);
+}
+
+.rastreio dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rastreio dd[data-testid="rastreio-status"] {
+  justify-self: start;
+  padding: 0 8px;
+  font-family: var(--fonte-mono);
+  font-size: 13px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+}
+
+.rastreio dd[data-testid$="-em"],
+.rastreio dd[data-testid="rastreio-validade"] {
+  font-family: var(--fonte-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Utilitários ---------- */
+
+/* Some da tela, mas continua no texto e para leitores de tela. */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Celular ---------- */
+
+@media (max-width: 860px) {
+  .painel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "doador"
+      "ong"
+      "motorista"
+      "vigilancia";
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .topo-conteudo {
+    padding: 12px 16px;
+    gap: 4px 12px;
+  }
+
+  .etapa {
+    padding: 16px 16px 20px;
+  }
+
+  .ong-ferramentas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .campo-linha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .lista-doacoes > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lista-doacoes > li > .botao-aceitar {
+    grid-column: 1;
+    grid-row: auto;
+    width: 100%;
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

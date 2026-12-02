@@ -1,69 +1,101 @@
-
 <!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prato Cheio</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; max-width: 40rem; }
-    h1 { font-size: 1.3rem; }
-    fieldset { border: 1px solid #ccc; border-radius: .5rem; margin-bottom: 1rem; }
-    label { display: block; margin: .5rem 0 .2rem; font-size: .9rem; }
-    input, button { font-size: 1rem; padding: .6rem; width: 100%; box-sizing: border-box; }
-    button { margin-top: .8rem; cursor: pointer; }
-    li { border: 1px solid #ddd; border-radius: .5rem; padding: .6rem; margin-bottom: .5rem; list-style: none; }
-    ul { padding: 0; }
-    .erro { color: #b00020; min-height: 1.2rem; margin: .5rem 0 0; font-size: .9rem; }
-  </style>
+  <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <h1>Prato Cheio</h1>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1 class="marca">
+        <svg class="marca-simbolo" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="12" cy="12" r="5.5" fill="currentColor"/>
+        </svg>
+        Prato Cheio
+      </h1>
+      <p class="topo-descricao">Alimento que sobra no doador chega à ONG antes de vencer</p>
+    </div>
+  </header>
 
-  <fieldset>
-    <legend>Publicar doação</legend>
-    <label for="tipo">Tipo de alimento</label>
-    <input id="tipo" placeholder="Ex.: sopa, pão, frutas">
-    <label for="quantidade">Quantidade</label>
-    <input id="quantidade" placeholder="Ex.: 10 porções">
-    <label for="validade">Validade / retirar até</label>
-    <input id="validade" type="date">
-    <button id="publicar">Publicar</button>
-    <p id="erro-publicar" class="erro" role="alert" data-testid="erro-publicar"></p>
-  </fieldset>
+  <!-- A ordem do HTML segue o caminho de uma doação: doador → ONG → motorista → Vigilância.
+       No desktop o CSS põe a ONG (com a lista) numa coluna à direita; no celular, tudo empilha nesta ordem. -->
+  <main class="painel">
+    <fieldset class="etapa etapa-doador">
+      <legend><span class="etapa-tag" aria-hidden="true">1 · Doador</span>Publicar doação</legend>
+      <div class="campo">
+        <label for="tipo">Tipo de alimento</label>
+        <input id="tipo" placeholder="Ex.: sopa, pão, frutas" autocomplete="off">
+      </div>
+      <div class="campo-linha">
+        <div class="campo">
+          <label for="quantidade">Quantidade</label>
+          <input id="quantidade" placeholder="Ex.: 10 porções" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="validade">Validade / retirar até</label>
+          <input id="validade" type="date">
+        </div>
+      </div>
+      <button id="publicar" class="botao botao-principal">Publicar</button>
+      <p id="erro-publicar" class="erro" role="alert" data-testid="erro-publicar"></p>
+    </fieldset>
 
-  <fieldset>
-    <legend>Sou uma ONG</legend>
-    <label for="ong">Nome da ONG (usado ao aceitar)</label>
-    <input id="ong" placeholder="Ex.: ONG Esperança">
-  </fieldset>
+    <section class="etapa etapa-ong" aria-labelledby="titulo-lista">
+      <p class="etapa-tag" aria-hidden="true">2 · ONG</p>
+      <h2 id="titulo-lista">Doações disponíveis</h2>
+      <p class="nota">Doações vencidas não aparecem aqui.</p>
 
-  <h2>Doações disponíveis</h2>
-  <label for="filtro-tipo">Filtrar por tipo de alimento</label>
-  <input id="filtro-tipo" type="search" placeholder="Ex.: arroz, pão, frutas">
-  <p>Doações vencidas não aparecem aqui.</p>
-  <p id="erro-aceitar" class="erro" role="alert" data-testid="erro-aceitar"></p>
-  <ul id="lista" data-testid="lista-doacoes"></ul>
+      <div class="ong-ferramentas">
+        <fieldset class="ong-identificacao">
+          <legend class="visualmente-oculto">Sou uma ONG</legend>
+          <div class="campo">
+            <label for="ong">Nome da ONG (usado ao aceitar)</label>
+            <input id="ong" placeholder="Ex.: ONG Esperança" autocomplete="organization">
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="filtro-tipo">Filtrar por tipo de alimento</label>
+          <input id="filtro-tipo" type="search" placeholder="Ex.: arroz, pão, frutas">
+        </div>
+      </div>
 
-  <fieldset>
-    <legend>Confirmar retirada da doação</legend>
-    <label for="id-retirada">Número da doação</label>
-    <input id="id-retirada" type="number" min="1" placeholder="Ex.: 12">
-    <label for="motorista">Nome do motorista voluntário</label>
-    <input id="motorista" placeholder="Ex.: João Silva">
-    <button id="confirmar-retirada">Confirmar retirada</button>
-    <p id="erro-retirada" class="erro" role="alert" data-testid="erro-retirada"></p>
-    <output id="sucesso-retirada" data-testid="sucesso-retirada"></output>
-  </fieldset>
+      <p id="erro-aceitar" class="erro" role="alert" data-testid="erro-aceitar"></p>
+      <ul id="lista" class="lista-doacoes" data-testid="lista-doacoes"></ul>
+    </section>
 
-  <fieldset>
-    <legend>Consultar doação (rastreio)</legend>
-    <label for="id-rastreio">Número da doação</label>
-    <input id="id-rastreio" type="number" min="1" placeholder="Ex.: 12">
-    <button id="consultar">Consultar</button>
-    <p id="erro-rastreio" class="erro" role="alert" data-testid="erro-rastreio"></p>
-    <dl id="rastreio" data-testid="rastreio"></dl>
-  </fieldset>
+    <fieldset class="etapa etapa-motorista">
+      <legend><span class="etapa-tag" aria-hidden="true">3 · Motorista</span>Confirmar retirada da doação</legend>
+      <div class="campo-linha campo-linha-numero">
+        <div class="campo">
+          <label for="id-retirada">Número da doação</label>
+          <input id="id-retirada" type="number" min="1" placeholder="Ex.: 12" inputmode="numeric">
+        </div>
+        <div class="campo">
+          <label for="motorista">Nome do motorista voluntário</label>
+          <input id="motorista" placeholder="Ex.: João Silva" autocomplete="name">
+        </div>
+      </div>
+      <button id="confirmar-retirada" class="botao botao-principal">Confirmar retirada</button>
+      <p id="erro-retirada" class="erro" role="alert" data-testid="erro-retirada"></p>
+      <output id="sucesso-retirada" class="sucesso" data-testid="sucesso-retirada"></output>
+    </fieldset>
+
+    <fieldset class="etapa etapa-vigilancia">
+      <legend><span class="etapa-tag" aria-hidden="true">4 · Vigilância Sanitária</span>Consultar doação (rastreio)</legend>
+      <div class="campo-linha campo-linha-consulta">
+        <div class="campo">
+          <label for="id-rastreio">Número da doação</label>
+          <input id="id-rastreio" type="number" min="1" placeholder="Ex.: 12" inputmode="numeric">
+        </div>
+        <button id="consultar" class="botao botao-secundario">Consultar</button>
+      </div>
+      <p id="erro-rastreio" class="erro" role="alert" data-testid="erro-rastreio"></p>
+      <dl id="rastreio" class="rastreio" data-testid="rastreio"></dl>
+    </fieldset>
+  </main>
 
   <script type="module">
     import { filtrarPorTipo } from './filtro.js';
@@ -85,6 +117,25 @@
 
     function mostrarErro(id, mensagem) {
       document.getElementById(id).textContent = mensagem ?? '';
+    }
+
+    function criarSpan(classe, ...conteudo) {
+      const span = document.createElement('span');
+      span.className = classe;
+      span.append(...conteudo); // strings viram nós de texto, nunca HTML
+      return span;
+    }
+
+    function partesDaDoacao(d) {
+      const titulo = criarSpan('doacao-titulo',
+        criarSpan('doacao-numero', `#${d.id}`), ' ', criarSpan('doacao-tipo', d.tipo));
+      const detalhes = criarSpan('doacao-detalhes',
+        criarSpan('visualmente-oculto', ' — '),
+        criarSpan('doacao-quantidade', String(d.quantidade)),
+        criarSpan('visualmente-oculto', ' ('),
+        criarSpan('doacao-validade', `até ${d.validade}`),
+        criarSpan('visualmente-oculto', ') '));
+      return [titulo, detalhes];
     }
 
     async function carregar() {
@@ -111,10 +162,15 @@
         const li = document.createElement('li');
         li.dataset.testid = 'doacao';
         li.dataset.id = d.id;
-        li.textContent = `#${d.id} ${d.tipo} — ${d.quantidade} (até ${d.validade}) `;
+        // Só apresentação: o item é montado em partes, com createElement + textContent
+        // (nada vindo da API vira HTML). O texto final do <li> é idêntico ao de antes:
+        // "#id tipo — quantidade (até validade) Aceitar". Os separadores ficam ocultos na
+        // tela, mas continuam no texto (leitores de tela e testes leem a frase inteira).
+        li.append(...partesDaDoacao(d));
         const botao = document.createElement('button');
         botao.textContent = 'Aceitar';
         botao.dataset.testid = 'aceitar';
+        botao.className = 'botao botao-aceitar';
         botao.onclick = async () => {
           mostrarErro('erro-aceitar', '');
           const ong = document.getElementById('ong').value.trim();
