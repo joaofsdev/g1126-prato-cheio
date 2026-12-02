@@ -1,5 +1,8 @@
 export default {
   test: {
+    // Só os testes da aplicação. Os testes e2e (e2e/tests/*.spec.ts) são do Playwright,
+    // têm dependências próprias e rodam com `npx playwright test` dentro de e2e/.
+    include: ['tests/**/*.test.js'],
     // Os testes rodam contra o PostgreSQL de teste (serviço `db-teste` do
     // docker-compose.yml), nunca contra o banco de desenvolvimento.
     env: {

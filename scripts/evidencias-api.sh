@@ -6,14 +6,17 @@
 #
 #   docker compose up -d --build
 #   bash scripts/evidencias-api.sh                       # padrão: http://localhost:3000
-#   BASE_URL=http://localhost:3000 SAIDA=docs/evidencias/api-cenarios.txt bash scripts/evidencias-api.sh
+#   BASE_URL=http://localhost:3000 SAIDA=outro-arquivo.txt bash scripts/evidencias-api.sh
+#
+# Por padrão grava em docs/evidencias/api-cenarios-AAAAMMDD-HHMMSS.txt (data e hora da
+# execução), para cada rodada ficar guardada sem sobrescrever a anterior.
 #
 # Os corpos JSON vão por stdin (--data-binary @-) para os acentos chegarem em UTF-8
 # também no Git Bash do Windows.
 set -euo pipefail
 
 BASE_URL="${BASE_URL:-http://localhost:3000}"
-SAIDA="${SAIDA:-docs/evidencias/api-cenarios.txt}"
+SAIDA="${SAIDA:-docs/evidencias/api-cenarios-$(date +%Y%m%d-%H%M%S).txt}"
 mkdir -p "$(dirname "$SAIDA")"
 
 # Datas relativas, como nos testes automatizados (o script não envelhece).

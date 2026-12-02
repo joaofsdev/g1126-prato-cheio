@@ -48,3 +48,8 @@ out/
 tmp/
 temp/
 *.tmp
+
+# Playwright (e2e/): saídas temporárias. Prints e relatório ficam em docs/evidencias/.
+e2e/test-results/
+e2e/blob-report/
+e2e/playwright/.cache/
