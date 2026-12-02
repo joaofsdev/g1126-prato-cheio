@@ -1,22 +1,26 @@
-# PostgreSQL para desenvolvimento e para os testes.
-#   docker compose up -d       sobe os dois bancos
-#   docker compose down        para (os dados de desenvolvimento ficam no volume)
-#   docker compose down -v     para e apaga os dados de desenvolvimento
+# Sistema completo: PostgreSQL de desenvolvimento, PostgreSQL de testes e a aplicação.
+#   docker compose up -d --build     sobe tudo (aplicação em http://localhost:3000)
+#   docker compose up -d db db-teste só os bancos (para rodar `npm run dev` / `npm test` fora do Docker)
+#   docker compose down              para (os dados de desenvolvimento ficam no volume)
+#   docker compose down -v           para e apaga os dados de desenvolvimento
+#
+# Usuário, senha, nome do banco e portas vêm do .env (ver .env.example); sem .env,
+# valem os padrões abaixo.
 services:
-  # Banco de desenvolvimento: usado por `npm start` / `npm run dev` (DATABASE_URL).
+  # Banco de desenvolvimento: usado pelo serviço `app` e por `npm start` / `npm run dev` (DATABASE_URL).
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: pratocheio
-      POSTGRES_PASSWORD: pratocheio
-      POSTGRES_DB: pratocheio
+      POSTGRES_USER: ${POSTGRES_USER:-pratocheio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pratocheio}
+      POSTGRES_DB: ${POSTGRES_DB:-pratocheio}
     ports:
       # Porta no host configurável (DB_PORTA no .env) caso a 5432 já esteja em uso.
       - "${DB_PORTA:-5432}:5432"
     volumes:
       - dados-postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pratocheio -d pratocheio"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -26,18 +30,37 @@ services:
   db-teste:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: pratocheio
-      POSTGRES_PASSWORD: pratocheio
+      POSTGRES_USER: ${POSTGRES_USER:-pratocheio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pratocheio}
       POSTGRES_DB: pratocheio_teste
     ports:
       - "${DB_TESTE_PORTA:-5433}:5432"
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pratocheio -d pratocheio_teste"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d pratocheio_teste"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # A aplicação (API + interface). Só sobe depois que o banco responde e aplica as
+  # migrations pendentes ao iniciar. Dentro da rede do compose o banco é `db:5432`.
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-pratocheio}:${POSTGRES_PASSWORD:-pratocheio}@db:5432/${POSTGRES_DB:-pratocheio}
+      PORT: 3000
+    ports:
+      - "${APP_PORTA:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/saude || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
 
 volumes:
   dados-postgres:
