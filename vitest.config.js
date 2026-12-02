@@ -11,7 +11,7 @@ export default {
     fileParallelism: false,
     coverage: {
       provider: 'v8',
-      include: ['src/**'],
+      include: ['src/**', 'public/**/*.js'],
       reporter: ['text', 'html']
     }
   }
