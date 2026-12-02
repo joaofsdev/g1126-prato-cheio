@@ -1,0 +1,13 @@
+{
+  "name": "prato-cheio-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes de ponta a ponta (Playwright) do Prato Cheio, pela interface, contra o sistema no ar.",
+  "scripts": {
+    "test": "playwright test",
+    "relatorio": "playwright show-report ../docs/evidencias/playwright-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}
