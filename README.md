@@ -20,10 +20,23 @@ Requisitos: **Node.js 22.13 ou superior** e **Docker** (com Docker Compose) para
 
 > Esta é a **stack preferencial** da disciplina. Se o seu grupo optar por outra, registre o ADR de justificativa e garanta os mesmos compromissos: repositório público com CI verde, rota de saúde, testes por um comando, os três comandos documentados aqui no README e banco relacional migrado para PostgreSQL na Unidade 3.
 
+### Sistema completo com Docker (aplicação + PostgreSQL)
+
 ```bash
-npm install            # só na primeira vez
-cp .env.example .env   # só na primeira vez (no Windows: copy .env.example .env)
-docker compose up -d   # sobe o PostgreSQL de desenvolvimento (5432) e o de testes (5433)
+cp .env.example .env             # só na primeira vez (no Windows: copy .env.example .env)
+docker compose up -d --build     # sobe o banco, o banco de testes e a aplicação
+docker compose ps                # os três serviços devem aparecer como (healthy)
+```
+
+A aplicação fica em http://localhost:3000 e aplica as migrations sozinha ao subir. Ela só
+inicia depois que o `db` responde (healthcheck). Usuário, senha e portas vêm do `.env`.
+
+### Desenvolvimento (aplicação rodando no Node, bancos no Docker)
+
+```bash
+npm install                      # só na primeira vez
+cp .env.example .env             # só na primeira vez (no Windows: copy .env.example .env)
+docker compose up -d db db-teste # só os bancos: desenvolvimento (5432) e testes (5433)
 npm run db:migrar      # aplica as migrations de migrations/ no banco de DATABASE_URL
 npm start              # sobe em http://localhost:3000
 npm test               # roda os testes contra o PostgreSQL de testes
@@ -47,7 +60,8 @@ desenvolvimento. Para apontar os testes para outro PostgreSQL, defina `TEST_DATA
 | `DATABASE_URL` | banco usado pela aplicação | obrigatória (ver `.env.example`) |
 | `TEST_DATABASE_URL` | banco usado por `npm test` | `postgres://pratocheio:pratocheio@localhost:5433/pratocheio_teste` |
 | `PORT` | porta HTTP | `3000` |
-| `DB_PORTA` / `DB_TESTE_PORTA` | portas no host do `docker-compose.yml` | `5432` / `5433` |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | credenciais dos bancos do `docker-compose.yml` (só para desenvolvimento) | `pratocheio` / `pratocheio` / `pratocheio` |
+| `DB_PORTA` / `DB_TESTE_PORTA` / `APP_PORTA` | portas no host do `docker-compose.yml` | `5432` / `5433` / `3000` |
 
 ### Trouxe dados do SQLite da Unidade 1?
 
@@ -93,7 +107,8 @@ migrations/          schema versionado (.sql)
 scripts/             db:migrar e cópia de dados do SQLite
 public/index.html    interface (funciona no celular)
 tests/               testes automatizados (Vitest + supertest)
-docker-compose.yml   PostgreSQL de desenvolvimento e de testes
+docker-compose.yml   PostgreSQL de desenvolvimento e de testes + a aplicação (serviço app)
+Dockerfile           imagem da aplicação usada pelo serviço app
 docs/analise.md      documento de análise   (Trabalho 1)
 docs/projeto.md      documento de projeto   (Trabalho 2)
 docs/adr/            decisões arquiteturais (Trabalho 2)
