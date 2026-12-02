@@ -68,6 +68,24 @@ atômico em `marcarComoRetirada` (`src/repositorio.js:42`); status `retirada` e 
 **Limite:** os testes verificam a confirmação pela API. O uso pelo celular com conexão instável ainda não
 foi validado, e a retirada não confere se a validade já passou.
 
+### História 9 — Filtrar doações por tipo de alimento
+
+> Como ONG, quero filtrar as doações disponíveis pelo tipo de alimento, para encontrar mais rápido o
+> que a minha cozinha consegue aproveitar.
+
+Implementada no PR #13 sem critérios escritos. Os critérios abaixo foram escritos na atividade de
+integração (dez/2026) a partir do comportamento e dos testes que já existiam.
+
+| Critério | Dado / Quando / Então | Teste |
+|---|---|---|
+| **9a** | **Dado** doações disponíveis, **quando** a ONG digita parte do tipo de alimento, **então** só aparecem as que contêm o termo. | `filtra as doações pelo tipo de alimento` (`tests/filtro-doacoes.test.js`); e2e `[C1]` passo 3 |
+| **9b** | **Dado** um termo com maiúsculas ou espaços nas pontas, **quando** a ONG filtra, **então** a diferença é ignorada. | `ignora diferenças entre letras maiúsculas e minúsculas`, `ignora espaços antes e depois do termo pesquisado`; e2e `[C1]` ("BOLO DE CENOURA") |
+| **9c** | **Dado** um termo que não corresponde a nenhuma doação, **quando** a ONG filtra, **então** aparece "Nenhuma doação encontrada.". | `retorna uma lista vazia quando não encontra alimentos`; e2e `[C1]` (mensagem na tela) |
+| **9d** | **Dado** um filtro aplicado, **quando** a ONG limpa o campo, **então** a lista completa volta. | `retorna todas as doações quando o filtro está vazio`; e2e `[C1]` passo 4 |
+
+**Onde está:** `filtrarPorTipo` em `public/filtro.js`, importado pela página (`public/index.html`) e
+pelos testes. O filtro roda no navegador, sobre a lista já carregada: não existe filtro na API.
+
 ### Fora do escopo desta evolução
 
 - História 4 (motorista confirma a coleta pelo celular): a funcionalidade é a mesma da História 8; falta
@@ -169,7 +187,8 @@ As três atividades sobre ADRs estão organizadas em [`adr/atividades-adr.md`](a
 ## Critérios de validação do projeto
 
 - `npm test` verde, localmente e no CI (PostgreSQL real como service container).
-- Todo critério de aceite (0.x, 5x, 6x, 8x) e todo RNF tem pelo menos um teste. Os critérios 0.x, 5x e 6x
+- Todo critério de aceite (0.x, 5x, 6x, 8x, 9x) e todo RNF tem pelo menos um teste. A validação
+  completa, com evidências, está em [`validacao.md`](validacao.md). Os critérios 0.x, 5x e 6x
   aparecem no nome do teste; os 8x estão ligados aos testes `[8.x]` pela tabela da História 8.
 - Os testes da Unidade 1 continuam passando depois da troca de banco (evidência da refatoração).
 - Cobertura gerada por `npm run test:cobertura`.

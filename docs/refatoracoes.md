@@ -19,14 +19,19 @@
 - **Evidência de que o comportamento se manteve:**
   - testes antes da mudança (SQLite): **16 passando**
   - testes depois da mudança (PostgreSQL): **os mesmos 16 passando**, + 11 novos da migração (27 no total)
-  - link da execução do CI verde: (preencher com o link do CI do PR de migração)
+  - link da execução do CI verde (PR #5): https://github.com/joaofsdev/g1126-prato-cheio/actions/runs/38940991473
 
-## Refatoração 2 — (nome)
+## Refatoração 2 — Filtro da História 9 extraído para um módulo
 
-- **Cheiro de código atacado:** (duplicação, função longa, nome que engana, regra na rota…)
-- **Qual dor concreta isso resolvia:**
-- **O que mudou:**
-- **Evidência (testes verdes antes e depois):**
+- **Cheiro de código atacado:** teste acoplado ao texto do HTML. O teste da H9 procurava trechos do
+  `index.html` com `indexOf` e os executava com `new Function`.
+- **Qual dor concreta isso resolvia:** qualquer mudança no HTML (até um `data-testid`) quebrava o
+  teste, e o código testado não era o mesmo objeto que a página executava.
+- **O que mudou (PR #15):** a lógica foi para `public/filtro.js` (`filtrarPorTipo`), que a página e o
+  teste importam. Um teste novo confere que a página usa o módulo. O filtro entrou na cobertura.
+- **Evidência (testes verdes antes e depois):** os 5 testes da H9 passaram antes e depois, sem mudar
+  as asserções (77 → 78 testes, +1 da verificação do módulo); CI verde:
+  https://github.com/joaofsdev/g1126-prato-cheio/actions/runs/46874030476
 
 ---
 

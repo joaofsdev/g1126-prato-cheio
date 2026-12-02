@@ -37,6 +37,11 @@ test('[C1] publicar → listar → filtrar → aceitar → sai da lista → rast
   await expect(t.lista.getByTestId('doacao').filter({ hasNotText: 'Bolo de cenoura' })).toHaveCount(0);
   await expect(item).toBeVisible();
   await print(page, 'C1-04-filtro-por-tipo');
+  // H9 (9c): termo sem resultado mostra a mensagem, e não uma lista em branco.
+  await t.filtro.fill('jaca em calda');
+  await expect(page.getByTestId('lista-vazia')).toHaveText('Nenhuma doação encontrada.');
+  await t.filtro.fill('bolo de cenoura');
+  await expect(item).toBeVisible();
 
   // Passo 4: a ONG informa o nome e aceita (H0); a doação sai da lista (Regra 2).
   await t.ong.fill('ONG Esperança');
