@@ -1,0 +1,15 @@
+Evidência: npx playwright test contra o sistema no docker compose (seed aplicado)
+Gerado em 2026-12-02 09:41:54 -0300 a partir de e61260e + redesign (branch refactor/redesign-interface), Playwright Version 1.65.2
+
+$ npx playwright test
+
+Running 6 tests using 1 worker
+
+  ok 1 [desktop] › tests\cenarios-integracao.spec.ts:9:1 › [C1] publicar → listar → filtrar → aceitar → sai da lista → rastreio mostra a ONG (2.7s)
+  ok 2 [desktop] › tests\cenarios-integracao.spec.ts:67:1 › [C2] publicar → aceitar → confirmar retirada → rastreio mostra motorista e horário (1.7s)
+  ok 3 [desktop] › tests\cenarios-integracao.spec.ts:98:1 › [ERRO-01] segunda ONG tenta aceitar a mesma doação → mensagem 409 na tela (2.1s)
+  ok 4 [desktop] › tests\cenarios-integracao.spec.ts:125:1 › [ERRO-02] retirada de doação ainda não aceita → mensagem 409 na tela (1.2s)
+  ok 5 [celular] › tests\celular.spec.ts:9:1 › [CEL-01] motorista confirma a retirada pelo celular (2.1s)
+  ok 6 [celular] › tests\celular.spec.ts:32:1 › [CEL-02] sem conexão: a tela avisa, nada é gravado e o reenvio funciona (1.5s)
+
+  6 passed (14.1s)

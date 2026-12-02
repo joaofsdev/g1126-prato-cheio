@@ -1,5 +1,5 @@
 Evidência: npm test (Vitest) contra o PostgreSQL real (serviço db-teste)
-Gerado em 2026-12-02 09:07:04 -0300 a partir da main (20b1065), Node v22.23.3
+Gerado em 2026-12-02 09:41:43 -0300 a partir de e61260e + redesign (branch refactor/redesign-interface), Node v22.23.3
 Os 'Erro interno: ECONNREFUSED 127.0.0.1:1' abaixo são esperados: vêm dos testes de 'Falha de banco' (503).
 
 $ npx vitest run --reporter=verbose
@@ -119,6 +119,6 @@ Erro interno: Error: connect ECONNREFUSED 127.0.0.1:1
 
  Test Files  8 passed (8)
       Tests  82 passed (82)
-   Start at  09:07:07
-   Duration  6.82s (transform 108ms, setup 0ms, collect 1.91s, tests 1.64s, environment 2ms, prepare 795ms)
+   Start at  09:41:46
+   Duration  7.86s (transform 113ms, setup 0ms, collect 2.09s, tests 1.95s, environment 2ms, prepare 937ms)
 
